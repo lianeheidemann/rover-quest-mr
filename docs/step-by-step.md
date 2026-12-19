@@ -1,195 +1,209 @@
-# RoverQuest — Guia de implementação passo a passo
+# RoverQuest — Step-by-Step Implementation Guide
 
-> **Status:** Partes 1 a 5 validadas no celular de teste; **MVP validado** (o rover contornou uma caixa real e chegou ao destino). Falta validar a pausa da Parte 6.  
-> **Plataforma:** Android, com testes reais no Galaxy S23 Ultra (o "celular de teste" deste guia).  
-> **Objetivo:** criar um jogo divertido em RA móvel com interação espacial: o rover virtual planeja rotas evitando obstáculos físicos identificados a partir de profundidade.  
-> **MVP:** posicionar o rover no piso, marcar o destino e fazê-lo contornar **uma caixa real estática** com um mapa local de ocupação.
+> **Status:** Stages 1–5 have been validated on the test device; **MVP validated** (the rover navigated around a real box and reached its destination). The tracking-loss pause in Stage 6 still needs validation.  
+> **Platform:** Android, tested on a physical Galaxy S23 Ultra (the "test device" mentioned throughout this guide).  
+> **Goal:** build a fun mobile AR game with spatial interaction: a virtual rover plans routes around physical obstacles identified using depth data.  
+> **MVP:** place the rover on the floor, set a destination, and have it navigate around **one stationary real-world box** using a local occupancy map.
 
-## 1. Decisões técnicas
+## 1. Technical Decisions
 
-| Componente | Tecnologia | Responsabilidade |
+| Component | Technology | Responsibility |
 | --- | --- | --- |
-| Linguagem e build | Kotlin, Gradle | Aplicação nativa, lógica e testes |
-| Editor | VS Code/Cursor + terminal; Android Studio opcional | Desenvolvimento assistido por LLM |
-| Interface | Jetpack Compose | Controles, estados e painéis |
-| Rastreamento espacial | Google ARCore SDK para Android | Câmera, planos, poses, hit tests e âncoras |
-| Renderização | SceneView (ARSceneView) + Google Filament | Exibir rover, marcadores e rota em 3D |
-| Profundidade | ARCore Depth API | Detectar obstáculos |
-| Navegação | Grade 2D e A* em Kotlin puro | Calcular caminhos |
-| Qualidade | JUnit, Gradle, adb e testes no aparelho | Testes da lógica e validação da sessão AR |
+| Language and build | Kotlin, Gradle | Native app, logic, and tests |
+| Editor | VS Code/Cursor + terminal; Android Studio optional | LLM-assisted development |
+| UI | Jetpack Compose | Controls, state, and panels |
+| Spatial tracking | Google ARCore SDK for Android | Camera, planes, poses, hit tests, and anchors |
+| Rendering | SceneView (ARSceneView) + Google Filament | Render the rover, markers, and path in 3D |
+| Depth | ARCore Depth API | Detect obstacles |
+| Navigation | 2D grid and A* in pure Kotlin | Calculate routes |
+| Quality | JUnit, Gradle, adb, and on-device tests | Logic tests and AR-session validation |
 
-- **Sem Unity, C#, URP ou AR Foundation.** Sem headset, motor de jogos ou robô físico.
-- Testar AR no celular real, não em emulador.
-- Fixar versões de dependências. O SceneView muda rápido: consultar o `llms.txt` e a documentação da versão instalada.
-- Fora do MVP: mapear uma casa inteira, objetos em movimento, multiplayer, reconhecimento semântico, robô físico e SLAM próprio.
+- **No Unity, C#, URP, or AR Foundation.** No headset, game engine, or physical robot.
+- Test AR on a real phone, not an emulator.
+- Pin dependency versions. SceneView changes quickly: consult the `llms.txt` and documentation for the installed version.
+- Outside the MVP scope: mapping an entire home, moving objects, multiplayer, semantic recognition, a physical robot, and a custom SLAM implementation.
 
-**Estratégia:** primeiro validar um caminho com obstáculo **manual**; depois integrar um obstáculo **detectado** por profundidade.
+**Strategy:** first validate a route around a **manual obstacle**; then integrate an obstacle **detected** from depth.
 
-## 2. Implementação por partes
+## 2. Implementation Stages
 
-### Parte 1 — Aplicativo mínimo ✅
+### Stage 1 — Minimum App ✅
 
-- [x] Projeto Kotlin/Compose com dois módulos: `:app` (Android) e `:core` (Kotlin puro).
-- [x] Sessão AR com câmera funcionando no celular de teste.
-- [x] Verificar no aparelho se a profundidade do ARCore é suportada e registrar o resultado.
-  - **Resultado (celular de teste):** profundidade suportada, **com Raw Depth**; rastreamento ativo e piso detectado.
-- [x] Mensagens claras para permissão negada e AR indisponível (implementadas; AR indisponível não é testável no celular de teste).
-- [x] Comandos de build/teste no `AGENTS.md` e CI que compila e roda os testes: em todo PR para a `main` e após cada merge nela, com cache do Gradle.
+- [x] Kotlin/Compose project with two modules: `:app` (Android) and `:core` (pure Kotlin).
+- [x] Working camera-based AR session on the test device.
+- [x] Check ARCore depth support on the device and record the result.
+  - **Result (test device):** depth supported, **including Raw Depth**; active tracking and detected floor.
+- [x] Clear messages for denied permission and unavailable AR (implemented; unavailable AR cannot be tested on the test device).
+- [x] Build/test commands in `AGENTS.md` and CI that builds and runs tests for every PR to `main` and after each merge into it, with Gradle caching.
 
-**Concluído quando:** o APK instala via `adb`, abre a sessão AR no aparelho e o suporte a profundidade está documentado.
+**Done when:** the APK installs through `adb`, opens an AR session on the device, and depth support is documented.
 
-### Parte 2 — Piso, rover e destino ✅
+### Stage 2 — Floor, Rover, and Destination ✅
 
-- [x] Detectar o piso e indicar onde é possível posicionar.
-- [x] Tocar para posicionar o rover (forma simples) e o destino.
-- [x] Manter ambos fixos ao piso enquanto o celular se move.
-- [x] Indicar quando o rastreamento é perdido.
-  - **Validado no celular de teste:** piso detectado, rover e destino posicionados por toque e mantidos no
-    lugar ao andar ao redor e ver de outros ângulos. O rover cria a âncora do piso e o destino fica
-    relativo a ela; regras de posicionamento e avisos em `:core` (`core/floor/FloorSetup.kt`).
+- [x] Detect the floor and indicate valid placement areas.
+- [x] Tap to place the rover (simple placeholder shape) and destination.
+- [x] Keep both anchored to the floor as the phone moves.
+- [x] Show a warning when tracking is lost.
+  - **Validated on the test device:** floor detected; rover and destination placed by touch and kept
+    in place while walking around and viewing them from different angles. The rover creates the floor
+    anchor, and the destination is relative to it; placement rules and warnings are in `:core`
+    (`core/floor/FloorSetup.kt`).
 
-**Concluído quando:** rover e destino permanecem alinhados ao piso ao movimentar o celular.
+**Done when:** the rover and destination stay aligned with the floor as the phone moves.
 
-### Parte 3 — Rota com A* ✅
+### Stage 3 — A* Route ✅
 
-- [x] Grade local com células livres, ocupadas e desconhecidas.
-- [x] Obstáculo manual para testes.
-- [x] A* no módulo `:core`, tratando ausência de rota.
-- [x] Exibir a rota sobre o piso.
-- [x] Testes JUnit da lógica.
-  - **Validado no celular de teste:** a rota em pontos contorna o obstáculo virtual e continua presa ao piso
-    vista de vários ângulos. Grade de 5 cm em 5 × 5 m centrada no rover
-    (`core/nav/`); A* com 8 vizinhos, sem cortar quinas. O obstáculo manual é uma caixa virtual de
-    30 cm, ampliada pelo raio do rover na grade. Sem profundidade ainda, as células desconhecidas são
-    atravessadas como livres; só o obstáculo manual bloqueia.
+- [x] Local grid with free, occupied, and unknown cells.
+- [x] Manual obstacle for testing.
+- [x] A* in `:core`, including cases where no route exists.
+- [x] Draw the path over the floor.
+- [x] JUnit tests for the logic.
+  - **Validated on the test device:** the dotted route goes around the virtual obstacle and remains
+    fixed to the floor from multiple angles. A 5 cm grid in a 5 × 5 m area centered on the rover
+    (`core/nav/`); A* with eight neighbors and no corner cutting. The manual obstacle is a 30 cm
+    virtual box, inflated by the rover radius on the grid. Without depth, unknown cells are
+    treated as traversable; only the manual obstacle blocks movement.
 
-**Concluído quando:** a rota contorna o obstáculo manual e os testes rodam sem câmera/ARCore.
+**Done when:** the route avoids the manual obstacle and the tests run without a camera or ARCore.
 
-### Parte 4 — Ler profundidade ✅
+### Stage 4 — Read Depth ✅
 
-- [x] Ler e visualizar a profundidade em um modo de diagnóstico.
-- [x] Avisar quando a leitura estiver indisponível ou incerta.
-- [x] Gravar uma sessão do ARCore para repetir testes sem reposicionar o celular.
-  - **Validado no celular de teste:** leituras confiáveis do piso a 0,68 m, 0,92 m e 1,26 m (confiança
-    82–94%, cobertura 100%), cores na orientação certa e leitura incerta sinalizada (2,09 m com
-    confiança 0%). Limitação vista: o reflexo de luz no piso brilhante é lido como "longe". A gravação
-    e a repetição de sessão **ainda não foram testadas no aparelho**.
-    Botão "Profundidade": liga a
-    Depth API (automática), sobrepõe a profundidade em cores (vermelho = perto, azul = longe) e mostra a
-    distância no centro da tela com a confiança do Raw Depth. A leitura é marcada como incerta com pouca
-    cobertura, sem dado no centro, confiança baixa ou fora de 0,3–5 m (`core/depth/`). "Gravar sessão"
-    salva um MP4 do ARCore em pasta privada do app; "Repetir gravação" reabre a sessão a partir dele.
+- [x] Read and visualize depth in a diagnostic mode.
+- [x] Warn when measurements are unavailable or uncertain.
+- [x] Record an ARCore session to replay tests without repositioning the phone.
+  - **Validated on the test device:** reliable floor measurements at 0.68 m, 0.92 m, and 1.26 m
+    (82–94% confidence, 100% coverage), correctly oriented colors, and uncertain measurements
+    flagged (2.09 m at 0% confidence). Observed limitation: reflections on a glossy floor
+    are interpreted as being "far away". Session recording and replay **have not yet been
+    tested on the device**.
+    The "Depth" button enables the (automatic) Depth API, displays a color-coded depth overlay
+    (red = near, blue = far), and shows the distance at the center of the screen together with
+    Raw Depth confidence. A measurement is flagged as uncertain if coverage is low, no data
+    is available at the center, confidence is low, or distance falls outside 0.3–5 m
+    (`core/depth/`). "Record session" saves an ARCore MP4 in the app's private storage;
+    "Replay recording" reopens the session from it.
 
-**Concluído quando:** o app mostra a profundidade estimada de piso, caixa e parede.
+**Done when:** the app shows estimated depth for the floor, a box, and a wall.
 
-### Parte 5 — Mapa de obstáculos ✅
+### Stage 5 — Obstacle Map ✅
 
-- [x] Converter profundidade em células ocupadas e livres, de forma estável.
-- [x] Considerar o tamanho do rover ao marcar obstáculos.
-- [x] Célula não observada continua desconhecida, nunca livre.
-- [x] Sobreposição visual da grade para depuração.
-- [x] Obstáculo manual continua disponível.
+- [x] Convert depth into occupied and free cells with stable results.
+- [x] Account for rover size when marking obstacles.
+- [x] Unobserved cells remain unknown, never free.
+- [x] Visual grid overlay for debugging.
+- [x] Manual obstacle remains available.
 
-**Como funciona**
-- A profundidade vira pontos no frame da âncora do piso (`core/depth/DepthProjection.kt`), até 2,5 m da câmera.
-- A cada leitura, o jogo ajusta um plano ao chão visto (altura mais comum + mínimos quadrados, ignorando
-  caixas, móveis e reflexos) e mede as alturas a partir dele, não da âncora (`core/depth/FloorLevel.kt`).
-  Planos muito inclinados ou com poucos pontos são ignorados.
-- Pontos entre 5 e 40 cm acima do chão votam "obstáculo"; pontos no chão (±3 cm) votam "livre"; reflexos
-  abaixo do chão e tampos acima de 40 cm não votam. Uma célula só muda após 3 votos líquidos, com
-  histerese (`core/nav/ObstacleMap.kt`).
-- Obstáculos reais são ampliados pelo raio do rover. O A* só atravessa chão visto como livre; se faltar
-  ver parte do caminho, pede para apontar a câmera.
-- Destino colado num móvel: a rota vai ao chão livre alcançável mais próximo, entre 22 e 40 cm da
-  bandeira, em vez de recusar (`core/nav/RoutePlanner.kt`).
-- Ícone "Mapa": verde = livre, vermelho = obstáculo visto, laranja = folga do rover ou obstáculo virtual,
-  sem cor = não visto. Sem suporte a profundidade, só o obstáculo virtual bloqueia, com aviso.
+**How it works**
+- Depth measurements become points in the floor anchor's coordinate frame
+  (`core/depth/DepthProjection.kt`), up to 2.5 m from the camera.
+- For each reading, the game fits a plane to the visible floor (most common height +
+  least squares, excluding boxes, furniture, and reflections) and measures point heights
+  relative to that plane, rather than to the anchor (`core/depth/FloorLevel.kt`).
+  Highly tilted planes or planes with too few points are ignored.
+- Points 5–40 cm above the floor vote "obstacle"; points at floor level (±3 cm) vote
+  "free"; reflections below the floor and surfaces above 40 cm cast no vote.
+  A cell changes only after three net votes, with hysteresis
+  (`core/nav/ObstacleMap.kt`).
+- Real obstacles are inflated by the rover radius. A* only traverses observed free
+  floor; if part of the route has not been scanned, the player is prompted to
+  point the camera at it.
+- When the destination is close to furniture, the route leads to the nearest
+  reachable free floor between 22 and 40 cm from the flag rather than rejecting
+  the destination (`core/nav/RoutePlanner.kt`).
+- The "Map" icon enables an overlay: green = free, red = observed obstacle,
+  orange = rover clearance or virtual obstacle, no color = unobserved.
+  Without depth support, only the virtual obstacle blocks the route, with a warning.
 
-**No celular de teste**
-- ✅ Com o ajuste do chão, o piso livre fica verde também longe do rover; sofá e cadeira ficam vermelhos.
-- ⚠️ Pequenos furos sem cor no meio do verde às vezes atrasam a rota ("Aponte a câmera para o caminho").
-- ✅ Caixa de leite real (~7 cm de largura), sem obstáculo virtual: apareceu vermelha com folga laranja, o chão em volta
-  verde, e a rota desviou dela.
-- ⚠️ Num momento o chão inteiro ficou vermelho antes de se corrigir (provável reflexo do piso liso).
-  **Corrigido, aguardando validação:** o chão agora é a altura mais comum perto da âncora (reflexos
-  abaixo e caixas acima não o deslocam), a busca fica presa à âncora (±10 cm), a inclinação aceita
-  caiu para ~2° e cada leitura move a estimativa só 20%. Com "Profundidade" ligado, o painel mostra
-  "chão ±x cm · incl. y%" para conferir no celular.
+**On the test device**
+- ✅ After floor estimation, free floor is green even far from the rover; sofas and chairs appear red.
+- ⚠️ Small uncolored gaps within green areas sometimes delay route calculation ("Point the camera at the path").
+- ✅ A real milk carton (about 7 cm wide), without a virtual obstacle, appeared red with orange
+  clearance; the surrounding floor appeared green, and the route avoided it.
+- ⚠️ On one occasion, the entire floor became red before correcting itself (likely reflections on
+  the smooth floor). **Fixed, pending device validation:** floor level now uses the most common
+  height near the anchor (lower reflections and higher boxes do not shift it), the search stays
+  within ±10 cm of the anchor, the accepted slope was reduced to about 2°, and each reading
+  adjusts the estimate by only 20%. With "Depth" enabled, the panel shows
+  "floor ±x cm · slope y%" for verification on the phone.
 
-**Concluído quando:** uma caixa real aparece de forma estável como bloqueada e o A* calcula o desvio.
+**Done when:** a real box is consistently marked as blocked and A* calculates a detour.
 
-### Parte 6 — Navegação do rover
+### Stage 6 — Rover Navigation
 
-- [x] Rover segue a rota com movimento suave.
-- [ ] Para quando o rastreamento ou o mapa ficam pouco confiáveis.
-- [x] Replaneja quando o mapa muda de forma estável.
+- [x] Rover follows the path with smooth movement.
+- [ ] Stops when tracking or map reliability is too low.
+- [x] Replans when the map changes consistently.
 
-**Como funciona** (`core/nav/RoverMotion.kt`)
-- Botão "Ir" inicia o trajeto; "Parar" interrompe. O rover anda a 15 cm/s, gira no lugar quando precisa
-  virar mais de 20° e passa exatamente pelos cantos da rota.
-- Pausa se a câmera ou a âncora perdem o rastreamento, ou se não há rota por chão visto como livre, e
-  retoma sozinho. Quando o mapa ou o destino/obstáculo mudam, a rota é recalculada de onde o rover está.
-- Para a 22 cm do centro da bandeira, na primeira vez que chega a essa distância em qualquer trecho da
-  rota: nunca em cima dela. O destino precisa ficar a pelo menos 30 cm do rover.
+**How it works** (`core/nav/RoverMotion.kt`)
+- The "Go" button starts movement; "Stop" interrupts it. The rover travels at
+  15 cm/s, rotates in place when it needs to turn more than 20°, and passes
+  exactly through the path's corners.
+- Movement pauses if camera or anchor tracking is lost, or if there is no path
+  through observed free floor, and resumes automatically. When the map,
+  destination, or obstacle changes, the path is recalculated from the rover's
+  current position.
+- The rover stops 22 cm from the flag center the first time it comes within
+  that distance anywhere along the path, never directly on top of it.
+  The destination must be at least 30 cm from the rover.
 
-**No celular de teste**
-- ✅ O rover seguiu a rota contornando o obstáculo virtual e chegou ao destino.
-- ✅ **MVP alcançado:** o rover contornou uma caixa real (detectada só pela profundidade) e chegou à bandeira.
-- ✅ A rota se refez sozinha conforme o mapa mudou.
-- ⏳ Falta: pausa ao perder o rastreamento.
+**On the test device**
+- ✅ The rover followed a path around a virtual obstacle and reached its destination.
+- ✅ **MVP achieved:** the rover went around a real box (detected using depth only) and reached the flag.
+- ✅ The route was automatically recalculated when the map changed.
+- ⏳ Remaining: validate pausing when tracking is lost.
 
-**Concluído quando:** o rover chega ao destino contornando a caixa real. **(MVP)**
+**Done when:** the rover reaches its destination while navigating around a real box. **(MVP)**
 
-### Extras de jogo (pedidos da autora)
+### Extra Game Features (Requested by the Author)
 
-Fora do plano original; animações puras em `:core`, sem efeito nas regras.
+Outside the original plan; animations implemented purely in `:core` without affecting gameplay rules.
 
-| Extra | Onde | No celular de teste |
+| Extra | Location | On test device |
 | --- | --- | --- |
-| Saudação: ao ser colocado, o rover dá meia-volta, vem até perto do celular, cumprimenta e volta | `core/nav/RoverGreeting.kt` | ⏳ não testado |
-| Dancinha de vitória: vira para o jogador, balança, gira e dá dois pulinhos de frente para a tela | `core/nav/RoverDance.kt` | ⏳ não testado |
-| Modelos 3D do rover e da bandeira de chegada, otimizados | `app/src/main/assets/models/` | ✅ aparecem no jogo |
-| Confirmar a área de jogo, lanterna, troca automática Destino → Obstáculo, ícone girando ao procurar o piso | `app/.../ui/ArScreen.kt` | ✅ confirmar área e lanterna; ⏳ demais |
+| Greeting: when placed, the rover turns around, approaches the phone, greets the player, and returns | `core/nav/RoverGreeting.kt` | ⏳ Not tested |
+| Victory dance: turns toward the player, sways, spins, and performs two little hops facing the screen | `core/nav/RoverDance.kt` | ⏳ Not tested |
+| Optimized 3D rover and finish-flag models | `app/src/main/assets/models/` | ✅ Appear in game |
+| Confirm play area, flashlight, automatic Destination → Obstacle switch, spinning icon while searching for the floor | `app/.../ui/ArScreen.kt` | ✅ Confirm play area and flashlight; ⏳ Others |
 
-### Parte 7 — Jogo
+### Stage 7 — Gameplay
 
-- [ ] Definir a mecânica principal antes de começar esta parte.
-- [ ] Controles mínimos e fim de partida.
+- [ ] Define the core gameplay mechanic before starting this stage.
+- [ ] Minimum controls and end-of-game flow.
 
-**Concluído quando:** alguém joga sem precisar entender ARCore ou algoritmos.
+**Done when:** someone can play without understanding ARCore or algorithms.
 
-### Parte 8 — Validar e publicar
+### Stage 8 — Validate and Release
 
-- [ ] Testar em condições ruins de iluminação e rastreamento.
-- [ ] Medir desempenho no aparelho e corrigir travamentos.
-- [ ] Documentar versões, instalação e limitações no README.
+- [ ] Test under poor lighting and tracking conditions.
+- [ ] Measure performance on the device and fix freezes.
+- [ ] Document versions, installation, and limitations in the README.
 
-**Concluído quando:** o APK pode ser instalado e demonstrado de modo reproduzível.
+**Done when:** the APK can be installed and demonstrated reproducibly.
 
-## 3. Marcos
+## 3. Milestones
 
-| Marco | Partes | Resultado |
+| Milestone | Stages | Outcome |
 | --- | --- | --- |
-| M1 — Base Android/AR ✅ | 1–2 | Rover e destino sobre piso real |
-| M2 — Navegação ✅ | 3 | A* e obstáculo manual com testes |
-| M3 — Visão espacial ✅ | 4–5 | Mapa de obstáculos estimado por profundidade |
-| **M4 — MVP ✅** | **6** | **Rover desvia de caixa real** |
-| M5 — Jogo completo | 7–8 | Mecânica de jogo, validação e documentação |
+| M1 — Android/AR Foundation ✅ | 1–2 | Rover and destination on the real floor |
+| M2 — Navigation ✅ | 3 | A* and manual obstacle with tests |
+| M3 — Spatial Perception ✅ | 4–5 | Depth-derived obstacle map |
+| **M4 — MVP ✅** | **6** | **Rover avoids a real box** |
+| M5 — Complete Game | 7–8 | Gameplay, validation, and documentation |
 
-## 4. Estrutura
+## 4. Project Structure
 
-Todo o código fica em `game/`, com dois módulos: `:app` (Android, AR e interface) e `:core` (Kotlin puro). As pastas internas surgem conforme a implementação.
+All code is in `game/`, with two modules: `:app` (Android, AR, and UI) and `:core` (pure Kotlin). Internal directories are added as development progresses.
 
-## 5. Limitações
+## 5. Limitations
 
-- **Profundidade é estimativa.** Superfícies reflexivas, pequenas, transparentes, sem textura ou mal iluminadas podem causar erros.
-- Detectar um plano não significa reconhecer "mesa", "caixa" ou "cadeira".
-- A área de navegação é pequena, estática e escaneada antes.
-- Se a profundidade falhar, avisar e oferecer obstáculo manual; não afirmar que obstáculos foram detectados.
-- O rover é **simulado**.
+- **Depth is an estimate.** Reflective, small, transparent, textureless, or poorly lit surfaces can cause errors.
+- Detecting a plane does not mean identifying a "table", "box", or "chair".
+- The navigation area is small, static, and scanned beforehand.
+- If depth fails, warn the player and provide the manual obstacle; do not claim obstacles were detected.
+- The rover is **simulated**.
 
-## 6. Referências
+## 6. References
 
-Ver [references.md](references.md).
+See [references.md](references.md).
 
-> **Próxima ação:** validar a pausa ao perder o rastreamento (Parte 6) e definir a mecânica principal da Parte 7. Não implementar todas as partes ao mesmo tempo.
+> **Next action:** validate pausing on tracking loss (Stage 6) and define the core gameplay mechanic for Stage 7. Do not implement all stages at once.
