@@ -36,6 +36,8 @@ flowchart LR
     subgraph app [":app · Android"]
         direction TB
         Ar("ar/ArScreen") --> Game("ar/GameState")
+        Ar --> Session("ar/ArSessionView")
+        Ar --> Route("ar/RouteState")
         Ar --> Depth("ar/DepthMapper")
         Ar --> Scene("ar/ArSceneContent")
         Ar --> Panels("panels/*")
@@ -46,12 +48,13 @@ flowchart LR
     end
     Game --> floor
     Game --> nav
+    Route --> nav
     Depth --> depth
     Depth --> nav
 
     classDef android fill:#3DDC8433,stroke:#3DDC84,stroke-width:2px
     classDef kotlin fill:#7F52FF33,stroke:#7F52FF,stroke-width:2px
-    class Ar,Game,Depth,Scene,Panels android
+    class Ar,Session,Route,Game,Depth,Scene,Panels android
     class floor,depth,nav kotlin
 ```
 
@@ -61,6 +64,8 @@ flowchart LR
 | --- | --- |
 | `RoverQuestApp.kt` | Camera permission, ARCore availability check, and screen selection |
 | `ar/ArScreen.kt` | Game screen: connects the AR session, state, scene, and panels |
+| `ar/ArSessionView.kt` | ARCore session setup and what it reports (tracking, floor, reticle) |
+| `ar/RouteState.kt` | Route, debug map overlay, and route dots planned with `:core`; replanning while driving |
 | `ar/GameState.kt` | Game state and player actions forwarded to `:core` |
 | `ar/DepthMapper.kt` | ARCore depth data at 10 Hz → obstacle map and diagnostics |
 | `ar/SessionRecordings.kt` | Records and replays ARCore sessions |

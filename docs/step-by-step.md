@@ -163,7 +163,7 @@ Outside the original plan; animations implemented purely in `:core` without affe
 | Greeting: when placed, the rover turns around, approaches the phone, greets the player, and returns | `core/nav/RoverGreeting.kt` | ⏳ Not tested |
 | Victory dance: turns toward the player, sways, spins, and performs two little hops facing the screen | `core/nav/RoverDance.kt` | ⏳ Not tested |
 | Optimized 3D rover and finish-flag models | `app/src/main/assets/models/` | ✅ Appear in game |
-| Confirm play area, flashlight, automatic Destination → Obstacle switch, spinning icon while searching for the floor | `app/.../ui/ArScreen.kt` | ✅ Confirm play area and flashlight; ⏳ Others |
+| Confirm play area, flashlight, automatic Destination → Obstacle switch, spinning icon while searching for the floor | `app/.../ui/ar/ArScreen.kt`, `ui/panels/` | ✅ Confirm play area and flashlight; ⏳ Others |
 
 ### Stage 7 — Gameplay
 
