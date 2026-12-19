@@ -251,7 +251,8 @@ fun ArScreen(onSessionFailed: (String) -> Unit) {
                 tracking = trackingState == TrackingState.TRACKING,
                 trackingText = trackingLabel(trackingState, failureReason),
                 // Before the area is accepted only the torch is offered: it helps find the floor.
-                showGameTools = setup.areaConfirmed,
+                // While replaying, the depth switch stays: its panel is the way back to the live camera.
+                showGameTools = setup.areaConfirmed || recordings.playback != null,
                 diagnosticOn = diagnosticOn,
                 onToggleDiagnostic = { setDiagnostic(!diagnosticOn) },
                 torchOn = torchOn,
@@ -264,7 +265,8 @@ fun ArScreen(onSessionFailed: (String) -> Unit) {
                 canChooseNewArea = recordings.playback == null,
                 onNewArea = ::chooseNewArea,
             )
-            if (diagnosticOn && setup.areaConfirmed) {
+            // A replay starts over at the area question: the panel must stay to go back to live.
+            if (diagnosticOn && (setup.areaConfirmed || recordings.playback != null)) {
                 DiagnosticPanel(
                     report = depth.report,
                     // Floor estimate from depth, to see on the phone whether it stays steady.
