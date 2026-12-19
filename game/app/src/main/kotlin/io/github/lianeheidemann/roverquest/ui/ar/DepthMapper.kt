@@ -72,6 +72,9 @@ internal class DepthMapper {
 
     /** Reads depth at most every [DEPTH_UPDATE_INTERVAL_NS]. */
     fun update(frame: Frame, anchor: Anchor?, diagnostics: Boolean, showMap: Boolean) {
+        // A replayed recording runs on its own, older clock: restart the timers instead of
+        // waiting for time to catch up with the live session's timestamps.
+        if (frame.timestamp < lastDepthAtNs || frame.timestamp < lastOverlayAtNs) resetClocks()
         if (frame.timestamp - lastDepthAtNs < DEPTH_UPDATE_INTERVAL_NS) return
         val depthFrame = readDepthFrame(frame)
         if (depthFrame == null) {
@@ -110,7 +113,12 @@ internal class DepthMapper {
     fun clearReport() {
         report = analyzeDepth(available, null)
         colored = null
+        resetClocks()
+    }
+
+    private fun resetClocks() {
         lastDepthAtNs = 0L
+        lastOverlayAtNs = 0L
     }
 
     /** A new floor anchor: the map and the floor estimate lived in the old anchor's frame. */
