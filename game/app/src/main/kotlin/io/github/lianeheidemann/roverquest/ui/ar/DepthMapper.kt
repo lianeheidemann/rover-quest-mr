@@ -68,6 +68,13 @@ internal class DepthMapper {
         private set
     private var lastDepthAtNs = 0L
 
+    /** Depth images keep arriving: none has been missing for longer than [DEPTH_STALE_AFTER_NS]. */
+    var receiving by mutableStateOf(true)
+        private set
+
+    /** When depth images stopped arriving, or `0` while they arrive. */
+    private var missingSinceNs = 0L
+
     private val available: Boolean get() = support != DepthSupport.NONE
 
     /** Reads depth at most every [DEPTH_UPDATE_INTERVAL_NS]. */
@@ -78,6 +85,8 @@ internal class DepthMapper {
         if (frame.timestamp - lastDepthAtNs < DEPTH_UPDATE_INTERVAL_NS) return
         val depthFrame = readDepthFrame(frame)
         if (depthFrame == null) {
+            if (missingSinceNs == 0L) missingSinceNs = frame.timestamp
+            if (frame.timestamp - missingSinceNs > DEPTH_STALE_AFTER_NS) receiving = false
             // No image this frame: keep the last one for a moment, then say depth is missing.
             if (frame.timestamp - lastDepthAtNs > DEPTH_STALE_AFTER_NS) {
                 report = analyzeDepth(available, null)
@@ -86,6 +95,8 @@ internal class DepthMapper {
             return
         }
         lastDepthAtNs = frame.timestamp
+        missingSinceNs = 0L
+        receiving = true
         if (anchor != null) updateMap(frame, anchor, depthFrame, showMap)
         if (!diagnostics) return
         report = analyzeDepth(available, depthFrame)
@@ -119,6 +130,9 @@ internal class DepthMapper {
     private fun resetClocks() {
         lastDepthAtNs = 0L
         lastOverlayAtNs = 0L
+        missingSinceNs = 0L
+        // Given the benefit of the doubt again; a real gap shows after DEPTH_STALE_AFTER_NS.
+        receiving = true
     }
 
     /** A new floor anchor: the map and the floor estimate lived in the old anchor's frame. */

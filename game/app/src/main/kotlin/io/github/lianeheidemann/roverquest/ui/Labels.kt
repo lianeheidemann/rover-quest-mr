@@ -2,6 +2,7 @@ package io.github.lianeheidemann.roverquest.ui
 
 import com.google.ar.core.TrackingFailureReason
 import com.google.ar.core.TrackingState
+import io.github.lianeheidemann.roverquest.core.depth.DepthNotice
 import io.github.lianeheidemann.roverquest.core.floor.PlacementRejection
 import io.github.lianeheidemann.roverquest.core.floor.SetupHint
 import io.github.lianeheidemann.roverquest.core.nav.NoPathReason
@@ -56,4 +57,10 @@ internal fun rejectionLabel(reason: PlacementRejection): String = when (reason) 
     PlacementRejection.BLOCKED_BY_OBSTACLE -> "O destino não pode ficar no obstáculo."
     PlacementRejection.COVERS_ROVER -> "O obstáculo não pode cobrir o rover."
     PlacementRejection.COVERS_DESTINATION -> "O obstáculo não pode cobrir o destino."
+}
+
+internal fun depthNoticeLabel(notice: DepthNotice): String? = when (notice) {
+    DepthNotice.NONE -> null
+    DepthNotice.NOT_SUPPORTED -> "Sem profundidade: só o obstáculo virtual bloqueia."
+    DepthNotice.NO_READING -> "Sem leitura de profundidade: mova o celular devagar."
 }

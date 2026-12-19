@@ -25,6 +25,7 @@ import com.google.ar.core.HitResult
 import com.google.ar.core.Plane
 import com.google.ar.core.TrackingFailureReason
 import com.google.ar.core.TrackingState
+import io.github.lianeheidemann.roverquest.core.depth.depthNotice
 import io.github.lianeheidemann.roverquest.core.floor.SetupHint
 import io.github.lianeheidemann.roverquest.core.floor.SetupPhase
 import io.github.lianeheidemann.roverquest.core.floor.setupHint
@@ -36,6 +37,7 @@ import io.github.lianeheidemann.roverquest.core.nav.planRoute
 import io.github.lianeheidemann.roverquest.core.nav.samplePoints
 import io.github.lianeheidemann.roverquest.core.startup.DepthSupport
 import io.github.lianeheidemann.roverquest.ui.depthLabel
+import io.github.lianeheidemann.roverquest.ui.depthNoticeLabel
 import io.github.lianeheidemann.roverquest.ui.hintLabel
 import io.github.lianeheidemann.roverquest.ui.panels.DepthOverlay
 import io.github.lianeheidemann.roverquest.ui.panels.DiagnosticPanel
@@ -292,8 +294,7 @@ fun ArScreen(onSessionFailed: (String) -> Unit) {
             hintText = hintLabel(hint, (route as? RoutePlan.Blocked)?.reason),
             warning = hint == SetupHint.TRACKING_LOST || hint == SetupHint.ANCHOR_LOST,
             rejectionText = game.rejection?.let(::rejectionLabel),
-            noteText = "Sem profundidade: só o obstáculo virtual bloqueia."
-                .takeIf { setup.roverPlaced && depth.support == DepthSupport.NONE },
+            noteText = depthNoticeLabel(depthNotice(depth.support, depth.receiving, setup.roverPlaced)),
             searching = hint == SetupHint.SCAN_FLOOR,
             confirmingArea = hint == SetupHint.CONFIRM_AREA,
             // Only an area the circle is on can be accepted.
