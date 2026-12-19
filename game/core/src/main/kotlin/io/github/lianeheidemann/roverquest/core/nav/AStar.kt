@@ -31,11 +31,7 @@ private val NEIGHBORS = listOf(
 fun findPath(grid: OccupancyGrid, start: Cell, goal: Cell, allowUnknown: Boolean = false): PathResult {
     if (start !in grid || goal !in grid) return PathResult.NotFound(NoPathReason.OUT_OF_GRID)
 
-    fun passable(cell: Cell): Boolean = cell in grid && when (grid[cell]) {
-        CellState.FREE -> true
-        CellState.UNKNOWN -> allowUnknown
-        CellState.OCCUPIED -> false
-    }
+    fun passable(cell: Cell): Boolean = grid.passable(cell, allowUnknown)
 
     if (!passable(start)) return PathResult.NotFound(NoPathReason.START_BLOCKED)
     if (!passable(goal)) return PathResult.NotFound(NoPathReason.GOAL_BLOCKED)
