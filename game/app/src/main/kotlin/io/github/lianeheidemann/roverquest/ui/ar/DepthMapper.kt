@@ -139,7 +139,7 @@ internal class DepthMapper {
     fun resetMap() {
         obstacleMap.clear()
         floorLevel.reset()
-        mapVersion++
+        mapVersion = obstacleMap.version
         refreshOverlay()
     }
 

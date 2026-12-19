@@ -29,23 +29,18 @@ fun IconToggle(icon: Int, description: String, selected: Boolean, onClick: () ->
     }
 }
 
-/** Small pill button, optionally with an icon, so the camera view stays clear. */
+/** Small pill button, so the camera view stays clear. */
 @Composable
-fun CompactChip(label: String, selected: Boolean, icon: Int? = null, onClick: () -> Unit) {
+fun CompactChip(label: String, selected: Boolean, onClick: () -> Unit) {
     FilterChip(
         selected = selected,
         onClick = onClick,
         label = { Text(label, style = MaterialTheme.typography.labelLarge) },
-        leadingIcon = icon?.let { res ->
-            { Icon(painterResource(res), contentDescription = null, modifier = Modifier.size(18.dp)) }
-        },
         colors = FilterChipDefaults.filterChipColors(
             containerColor = Color.Black.copy(alpha = 0.35f),
             labelColor = Color.White,
-            iconColor = Color.White,
             selectedContainerColor = MaterialTheme.colorScheme.primary,
             selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
-            selectedLeadingIconColor = MaterialTheme.colorScheme.onPrimary,
         ),
     )
 }
