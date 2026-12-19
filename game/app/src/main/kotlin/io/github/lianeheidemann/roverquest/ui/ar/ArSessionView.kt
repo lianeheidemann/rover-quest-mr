@@ -17,6 +17,7 @@ import androidx.compose.ui.unit.IntSize
 import com.google.ar.core.Config
 import com.google.ar.core.HitResult
 import com.google.ar.core.Plane
+import com.google.ar.core.Pose
 import com.google.ar.core.TrackingFailureReason
 import com.google.ar.core.TrackingState
 import io.github.lianeheidemann.roverquest.core.floor.SetupPhase
@@ -24,6 +25,7 @@ import io.github.lianeheidemann.roverquest.core.startup.DepthSupport
 import io.github.sceneview.ar.ARSceneScope
 import io.github.sceneview.ar.ARSceneView
 import io.github.sceneview.rememberOnGestureListener
+import kotlin.math.abs
 
 /** What ARCore reports about the running session. Written by [ArSessionView], read by the screen. */
 @Stable
@@ -38,6 +40,10 @@ internal class ArSessionState {
     var reticleHit by mutableStateOf<HitResult?>(null)
     var viewSize by mutableStateOf(IntSize.Zero)
 
+    /** World pose of the floor anchor while it tracks, or `null` without one. */
+    var anchorPose by mutableStateOf<Pose?>(null)
+        private set
+
     /** Bumped to start a brand-new AR session, which forgets every detected floor. */
     var generation by mutableIntStateOf(0)
         private set
@@ -50,12 +56,30 @@ internal class ArSessionState {
         reticleHit = null
         trackingState = TrackingState.PAUSED
         failureReason = null
+        anchorPose = null
+    }
+
+    /**
+     * Follows the floor anchor. Its pose drifts a little every frame; changes too small to see are
+     * ignored so the 3D scene is not recomposed for nothing.
+     */
+    fun followAnchor(pose: Pose?) {
+        val last = anchorPose
+        if (pose == null || last == null || moved(last, pose)) anchorPose = pose
     }
 
     fun startNewSession() {
         generation++
     }
 }
+
+/** Pose changes below this, in meters or quaternion units (about 0.1°), are not visible. */
+private const val POSE_EPSILON = 0.001f
+
+private fun moved(a: Pose, b: Pose): Boolean =
+    abs(a.tx() - b.tx()) > POSE_EPSILON || abs(a.ty() - b.ty()) > POSE_EPSILON || abs(a.tz() - b.tz()) > POSE_EPSILON ||
+        abs(a.qx() - b.qx()) > POSE_EPSILON || abs(a.qy() - b.qy()) > POSE_EPSILON ||
+        abs(a.qz() - b.qz()) > POSE_EPSILON || abs(a.qw() - b.qw()) > POSE_EPSILON
 
 @Composable
 internal fun rememberArSessionState(): ArSessionState = remember { ArSessionState() }
@@ -115,6 +139,12 @@ internal fun ArSessionView(
                 recordings.record(session)
                 frame.camera.pose.getTranslation(game.cameraPosition, 0)
                 val anchor = game.floorAnchor
+                if (anchor != null && anchor.trackingState != game.anchorState) game.anchorState = anchor.trackingState
+                when {
+                    anchor == null -> state.followAnchor(null)
+                    anchor.trackingState == TrackingState.TRACKING -> state.followAnchor(anchor.pose)
+                    // Not tracking: keep the last pose; the scene hides the rover until it tracks again.
+                }
                 if (diagnostics || anchor != null) depth.update(frame, anchor, diagnostics, mapShown)
                 val tracking = frame.camera.trackingState
                 if (tracking != state.trackingState) state.trackingState = tracking

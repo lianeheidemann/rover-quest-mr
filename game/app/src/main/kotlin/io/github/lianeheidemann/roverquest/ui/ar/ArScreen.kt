@@ -130,15 +130,14 @@ fun ArScreen(onSessionFailed: (String) -> Unit) {
             ArSceneContent(
                 viewSize = session.viewSize,
                 onReticleHit = { session.reticleHit = it },
-                anchor = game.floorAnchor,
-                onAnchorState = { game.anchorState = it },
+                anchorPose = session.anchorPose,
+                anchorTracking = game.anchorState == TrackingState.TRACKING,
                 roverPose = game.roverPose(route),
                 roverLift = game.dance?.lift ?: 0f,
                 setup = setup,
                 routeDots = planned.routeDots,
                 hiddenDots = planned.hiddenDots,
                 overlay = planned.overlay,
-                modelGeneration = game.modelGeneration,
             )
         }
 
@@ -171,6 +170,8 @@ fun ArScreen(onSessionFailed: (String) -> Unit) {
                 },
                 canChooseNewArea = recordings.playback == null,
                 onNewArea = ::chooseNewArea,
+                speed = game.speed,
+                onSpeedChange = { game.speed = it },
             )
             // A replay starts over at the area question: the panel must stay to go back to live.
             if (diagnosticOn && (setup.areaConfirmed || recordings.playback != null)) {

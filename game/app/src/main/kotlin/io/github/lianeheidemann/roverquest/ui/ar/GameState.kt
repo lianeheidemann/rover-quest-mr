@@ -4,7 +4,6 @@ import android.util.Log
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -24,6 +23,7 @@ import io.github.lianeheidemann.roverquest.core.nav.RoverDance
 import io.github.lianeheidemann.roverquest.core.nav.RoverGreeting
 import io.github.lianeheidemann.roverquest.core.nav.RoverMotion
 import io.github.lianeheidemann.roverquest.core.nav.RoverPose
+import io.github.lianeheidemann.roverquest.core.nav.RoverSpeed
 import io.github.sceneview.ar.arcore.createAnchorOrNull
 
 internal const val TAG = "RoverQuest"
@@ -46,6 +46,9 @@ internal class GameState {
         private set
     var anchorState by mutableStateOf(TrackingState.TRACKING)
 
+    /** How fast the rover drives; the player's choice, kept across restarts. */
+    var speed by mutableStateOf(RoverSpeed.NORMAL)
+
     /** Rover driving along the route. */
     var motion by mutableStateOf(RoverMotion())
         private set
@@ -61,10 +64,6 @@ internal class GameState {
 
     /** Victory dance when the rover reaches the destination. */
     var dance by mutableStateOf<RoverDance?>(null)
-        private set
-
-    /** Bumped when the rover is removed, to load fresh 3D models for the next one. */
-    var modelGeneration by mutableIntStateOf(0)
         private set
 
     /** Latest camera position in world space, written every frame. */
@@ -174,7 +173,7 @@ internal class GameState {
 
     /** One frame of driving; returns whether the rover still runs. */
     fun stepMotion(seconds: Float, tracking: Boolean, routeAvailable: Boolean): Boolean {
-        motion = motion.step(seconds, tracking, routeAvailable)
+        motion = motion.step(seconds, tracking, routeAvailable, speed)
         return motion.isRunning
     }
 
@@ -200,8 +199,6 @@ internal class GameState {
 
     /** "Recomeçar": removes the rover and everything placed, keeping the accepted floor area. */
     fun restart() {
-        // Its models go with the rover's nodes: load fresh ones for the next rover.
-        if (floorAnchor != null) modelGeneration++
         floorAnchor?.detach()
         floorAnchor = null
         setup = setup.reset()

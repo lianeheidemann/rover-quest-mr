@@ -47,6 +47,22 @@ class RoverMotionTest {
     }
 
     @Test
+    fun `a faster speed covers the same route sooner`() {
+        val started = RoverMotion().start(straightAhead)
+        val fast = started.step(1f, tracking = true, routeAvailable = true, speed = RoverSpeed.FAST)
+        val fastest = started.step(1f, tracking = true, routeAvailable = true, speed = RoverSpeed.FASTEST)
+        assertEquals(-ROVER_SPEED * 1.5f, fast.pose.position.z, 1e-3f)
+        assertEquals(-ROVER_SPEED * 2f, fastest.pose.position.z, 1e-3f)
+    }
+
+    @Test
+    fun `a faster speed turns sooner too`() {
+        val behind = listOf(FloorPoint.ORIGIN, FloorPoint(0f, 0.6f))
+        val m = RoverMotion().start(behind).step(0.5f, tracking = true, routeAvailable = true, speed = RoverSpeed.FASTEST)
+        assertEquals(ROVER_TURN_SPEED, abs(m.pose.heading), 0.5f)
+    }
+
+    @Test
     fun `turns in place before driving when facing away`() {
         val behind = listOf(FloorPoint.ORIGIN, FloorPoint(0f, 0.6f)) // target is behind (+Z)
         val m = RoverMotion().start(behind).run(0.5f)

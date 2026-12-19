@@ -10,8 +10,10 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -25,6 +27,8 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.lianeheidemann.roverquest.R
+import io.github.lianeheidemann.roverquest.core.nav.RoverSpeed
+import io.github.lianeheidemann.roverquest.ui.speedLabel
 import io.github.lianeheidemann.roverquest.ui.components.IconToggle
 
 /** One compact line: tracking state on the left, icon switches on the right. */
@@ -41,6 +45,8 @@ internal fun StatusBar(
     onToggleMap: () -> Unit,
     canChooseNewArea: Boolean,
     onNewArea: () -> Unit,
+    speed: RoverSpeed,
+    onSpeedChange: (RoverSpeed) -> Unit,
 ) {
     Row(
         modifier = Modifier
@@ -75,6 +81,18 @@ internal fun StatusBar(
             Box {
                 IconToggle(R.drawable.ic_more, "Mais opções", selected = false) { menuOpen = true }
                 DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                    // Rover speed: the current choice is marked; the menu closes on a choice.
+                    RoverSpeed.entries.forEach { option ->
+                        DropdownMenuItem(
+                            text = { Text("Velocidade ${speedLabel(option)}") },
+                            leadingIcon = { RadioButton(selected = option == speed, onClick = null) },
+                            onClick = {
+                                menuOpen = false
+                                onSpeedChange(option)
+                            },
+                        )
+                    }
+                    HorizontalDivider()
                     DropdownMenuItem(
                         // Starts the game over: new floor scan, rover, destination and map cleared.
                         text = { Text("Resetar jogo") },

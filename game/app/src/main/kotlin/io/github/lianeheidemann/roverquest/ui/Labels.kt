@@ -7,6 +7,7 @@ import io.github.lianeheidemann.roverquest.core.depth.FloorLevel
 import io.github.lianeheidemann.roverquest.core.floor.PlacementRejection
 import io.github.lianeheidemann.roverquest.core.floor.SetupHint
 import io.github.lianeheidemann.roverquest.core.nav.NoPathReason
+import io.github.lianeheidemann.roverquest.core.nav.RoverSpeed
 import io.github.lianeheidemann.roverquest.core.startup.DepthSupport
 import java.util.Locale
 import kotlin.math.hypot
@@ -72,4 +73,10 @@ internal fun depthNoticeLabel(notice: DepthNotice): String? = when (notice) {
     DepthNotice.NONE -> null
     DepthNotice.NOT_SUPPORTED -> "Sem profundidade: só o obstáculo virtual bloqueia."
     DepthNotice.NO_READING -> "Sem leitura de profundidade: mova o celular devagar."
+}
+
+internal fun speedLabel(speed: RoverSpeed): String = when (speed) {
+    RoverSpeed.NORMAL -> "1x"
+    RoverSpeed.FAST -> "1,5x"
+    RoverSpeed.FASTEST -> "2x"
 }
