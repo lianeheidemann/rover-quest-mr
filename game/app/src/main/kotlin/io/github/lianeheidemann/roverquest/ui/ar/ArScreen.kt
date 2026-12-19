@@ -276,7 +276,7 @@ fun ArScreen(onSessionFailed: (String) -> Unit) {
                     supportText = depthLabel(depth.support) + if (game.floorAnchor != null && depth.mapping) {
                         val floor = depth.floorLevel
                         val tilt = hypot(floor.b, floor.c) * 100
-                        String.format(Locale("pt", "BR"), " · chão %+.1f cm · incl. %.1f%%", floor.a * 100, tilt)
+                        String.format(Locale.forLanguageTag("pt-BR"), " · chão %+.1f cm · incl. %.1f%%", floor.a * 100, tilt)
                     } else "",
                     recording = recordings.recording,
                     recordingError = recordings.error,
