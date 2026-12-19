@@ -120,7 +120,8 @@ internal class GameState {
             return
         }
         val local = anchor.pose.inverse().transformPoint(hit.hitPose.translation)
-        val result = when (tapMode) {
+        val placed = tapMode
+        val result = when (placed) {
             TapMode.DESTINATION -> setup.placeDestination(local[0], local[1], local[2], rover = motion.pose.position)
             TapMode.OBSTACLE -> setup.placeObstacle(local[0], local[1], local[2], rover = motion.pose.position)
         }
@@ -128,13 +129,13 @@ internal class GameState {
             is PlacementResult.Accepted -> {
                 setup = result.setup
                 // Destination set: the next tap most likely places the obstacle.
-                if (tapMode == TapMode.DESTINATION) tapMode = TapMode.OBSTACLE
+                if (placed == TapMode.DESTINATION) tapMode = TapMode.OBSTACLE
                 // A new destination after arriving: wait for the player to start again.
                 if (motion.status == MotionStatus.ARRIVED) {
                     motion = motion.stop()
                     dance = null
                 }
-                Log.i(TAG, "Placed $tapMode: destination=${setup.destination} obstacle=${setup.obstacle}")
+                Log.i(TAG, "Placed $placed: destination=${setup.destination} obstacle=${setup.obstacle}")
             }
             is PlacementResult.Rejected -> rejection = result.reason
         }

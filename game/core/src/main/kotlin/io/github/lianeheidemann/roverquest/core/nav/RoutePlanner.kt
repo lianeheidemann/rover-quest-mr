@@ -25,6 +25,9 @@ const val ROUTE_CELL_SIZE = 0.05f
  */
 const val GOAL_SNAP_RADIUS = 0.40f
 
+/** The rover's radius in grid cells, rounded up: how far obstacles are grown and floor is freed. */
+private val ROVER_REACH_CELLS = ceil(FloorSetup.ROVER_RADIUS / ROUTE_CELL_SIZE).toInt()
+
 /** An empty depth map on the same grid as route planning. */
 fun newObstacleMap(): ObstacleMap = ObstacleMap(ROUTE_CELL_SIZE, FloorSetup.PLAY_AREA_HALF_SIZE)
 
@@ -48,7 +51,7 @@ fun buildGrid(setup: FloorSetup, map: ObstacleMap? = null, rover: FloorPoint = F
                 if (state == CellState.OCCUPIED) occupied.add(cell) else grid[cell] = state
             }
         }
-        val reach = ceil(FloorSetup.ROVER_RADIUS / ROUTE_CELL_SIZE).toInt()
+        val reach = ROVER_REACH_CELLS
         for (cell in occupied) {
             for (dr in -reach..reach) {
                 for (dc in -reach..reach) {
@@ -79,7 +82,7 @@ fun buildGrid(setup: FloorSetup, map: ObstacleMap? = null, rover: FloorPoint = F
 
 private fun freeAround(grid: OccupancyGrid, map: ObstacleMap, point: FloorPoint) {
     val center = grid.cellAt(point) ?: return
-    val reach = ceil(FloorSetup.ROVER_RADIUS / ROUTE_CELL_SIZE).toInt()
+    val reach = ROVER_REACH_CELLS
     for (dr in -reach..reach) {
         for (dc in -reach..reach) {
             val cell = Cell(center.col + dc, center.row + dr)
@@ -98,9 +101,18 @@ private fun freeAround(grid: OccupancyGrid, map: ObstacleMap, point: FloorPoint)
  * [RoutePlan.NeedsScan].
  */
 fun planRoute(setup: FloorSetup, map: ObstacleMap? = null, rover: FloorPoint = FloorPoint.ORIGIN): RoutePlan? {
+    if (setup.destination == null || !setup.roverPlaced) return null
+    return planRoute(setup, buildGrid(setup, map, rover), map, rover)
+}
+
+/**
+ * Same as the other [planRoute], on a [grid] already built by [buildGrid] from the same [setup],
+ * [map] and [rover], so the caller can reuse that grid (for the debug overlay) instead of
+ * building it twice.
+ */
+fun planRoute(setup: FloorSetup, grid: OccupancyGrid, map: ObstacleMap?, rover: FloorPoint): RoutePlan? {
     val destination = setup.destination ?: return null
     if (!setup.roverPlaced) return null
-    val grid = buildGrid(setup, map, rover)
     val start = grid.cellAt(rover) ?: return RoutePlan.Blocked(NoPathReason.OUT_OF_GRID)
     val marked = grid.cellAt(destination) ?: return RoutePlan.Blocked(NoPathReason.OUT_OF_GRID)
     // Next to furniture the destination's own cell can be blocked: aim for the closest open floor
@@ -137,20 +149,15 @@ private fun toRoute(grid: OccupancyGrid, cells: List<Cell>, rover: FloorPoint, d
 
 /** Cells the rover can reach from [start] moving through passable cells (8 neighbors). */
 private fun reachableFrom(grid: OccupancyGrid, start: Cell, allowUnknown: Boolean): Set<Cell> {
-    fun passable(cell: Cell) = cell in grid && when (grid[cell]) {
-        CellState.FREE -> true
-        CellState.UNKNOWN -> allowUnknown
-        CellState.OCCUPIED -> false
-    }
     val seen = HashSet<Cell>()
-    if (!passable(start)) return seen
+    if (!grid.passable(start, allowUnknown)) return seen
     val queue = ArrayDeque(listOf(start))
     seen.add(start)
     while (queue.isNotEmpty()) {
         val cell = queue.removeFirst()
         for (dr in -1..1) for (dc in -1..1) {
             val next = Cell(cell.col + dc, cell.row + dr)
-            if (next !in seen && passable(next)) {
+            if (next !in seen && grid.passable(next, allowUnknown)) {
                 seen.add(next)
                 queue.addLast(next)
             }

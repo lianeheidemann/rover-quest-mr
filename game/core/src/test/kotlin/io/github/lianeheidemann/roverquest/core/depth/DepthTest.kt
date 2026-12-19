@@ -1,5 +1,6 @@
 package io.github.lianeheidemann.roverquest.core.depth
 
+import io.github.lianeheidemann.roverquest.core.startup.DepthSupport
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -40,6 +41,21 @@ class DepthTest {
         val f = frame(2, 2, 1000)
         f.depthMm[0] = 0
         assertEquals(0.75f, f.coverage)
+    }
+
+    @Test
+    fun `depth warnings only show once the rover is placed`() {
+        assertEquals(DepthNotice.NONE, depthNotice(DepthSupport.NONE, receiving = false, roverPlaced = false))
+        assertEquals(DepthNotice.NOT_SUPPORTED, depthNotice(DepthSupport.NONE, receiving = false, roverPlaced = true))
+        assertEquals(DepthNotice.NONE, depthNotice(DepthSupport.UNKNOWN, receiving = false, roverPlaced = true))
+    }
+
+    @Test
+    fun `missing depth images are reported, working depth is not`() {
+        for (support in listOf(DepthSupport.AUTOMATIC_ONLY, DepthSupport.AUTOMATIC_AND_RAW)) {
+            assertEquals(DepthNotice.NO_READING, depthNotice(support, receiving = false, roverPlaced = true))
+            assertEquals(DepthNotice.NONE, depthNotice(support, receiving = true, roverPlaced = true))
+        }
     }
 
     @Test

@@ -35,6 +35,16 @@ class OccupancyGrid(val cellSize: Float, val halfSize: Float) {
         cells[cell.row * size + cell.col] = state
     }
 
+    /**
+     * Whether the rover can cross [cell]: inside the grid and not occupied. [CellState.UNKNOWN]
+     * cells only count when [allowUnknown].
+     */
+    fun passable(cell: Cell, allowUnknown: Boolean): Boolean = cell in this && when (this[cell]) {
+        CellState.FREE -> true
+        CellState.UNKNOWN -> allowUnknown
+        CellState.OCCUPIED -> false
+    }
+
     /** The cell that contains [point], or `null` outside the grid. */
     fun cellAt(point: FloorPoint): Cell? {
         val cell = Cell(

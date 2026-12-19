@@ -1,5 +1,7 @@
 package io.github.lianeheidemann.roverquest.core.depth
 
+import io.github.lianeheidemann.roverquest.core.startup.DepthSupport
+
 /** How trustworthy the current depth reading is. */
 enum class DepthQuality {
     /** The device or session does not provide depth. */
@@ -55,4 +57,30 @@ fun analyzeDepth(supported: Boolean, frame: DepthFrame?): DepthReport {
     }
     val quality = if (issue == null) DepthQuality.GOOD else DepthQuality.UNCERTAIN
     return DepthReport(quality, center, coverage, issue)
+}
+
+/** A warning about depth for the player, shown once the rover is on the floor. */
+enum class DepthNotice {
+    /** Nothing to say: depth works, or it is too early to tell. */
+    NONE,
+
+    /** The device has no depth: only the virtual obstacle blocks the rover. */
+    NOT_SUPPORTED,
+
+    /** Depth is supported, but no image has arrived for a while: the map is not growing. */
+    NO_READING,
+}
+
+/**
+ * Decides the depth warning. The player must never believe real obstacles are being detected
+ * when they are not.
+ *
+ * @param receiving depth images keep arriving.
+ */
+fun depthNotice(support: DepthSupport, receiving: Boolean, roverPlaced: Boolean): DepthNotice = when {
+    !roverPlaced -> DepthNotice.NONE
+    support == DepthSupport.NONE -> DepthNotice.NOT_SUPPORTED
+    support == DepthSupport.UNKNOWN -> DepthNotice.NONE
+    !receiving -> DepthNotice.NO_READING
+    else -> DepthNotice.NONE
 }

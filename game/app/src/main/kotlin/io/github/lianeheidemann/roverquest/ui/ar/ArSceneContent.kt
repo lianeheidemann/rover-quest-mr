@@ -21,7 +21,7 @@ import io.github.sceneview.rememberModelInstance
 
 private val FLOOR = setOf(Plane.Type.HORIZONTAL_UPWARD_FACING)
 
-/** Lightweight rover model; generated from `rover-mini.glb` (see game/README.md). */
+/** Lightweight rover model; generated from `models-src/rover-mini.glb` (see game/README.md). */
 private const val ROVER_MODEL_ASSET = "models/rover-mini-lite.glb"
 
 /** The model's largest side, in meters; its footprint then fits the rover's 10 cm radius. */
@@ -30,14 +30,14 @@ private const val ROVER_MODEL_SIZE = 0.2f
 /** Turn around the vertical axis so the model's front (its +X side, seen on the phone) faces -Z. */
 private const val ROVER_MODEL_YAW = 90f
 
-/** Destination flag; generated from `destination-flag.glb` (see game/README.md). */
+/** Destination flag; generated from `models-src/destination-flag.glb` (see game/README.md). */
 private const val DESTINATION_MODEL_ASSET = "models/destination-flag-lite.glb"
 
 /** Height of the destination flag, in meters. */
 private const val DESTINATION_MODEL_SIZE = 0.3f
 
-/** The debug map overlay: cell colors and the version they were built for. */
-internal class MapOverlayData(val colors: IntArray, val gridSize: Int, val version: Int)
+/** The debug map overlay: one color per cell of a square grid. */
+internal class MapOverlayData(val colors: IntArray, val gridSize: Int)
 
 /**
  * The 3D scene: the placement reticle and, on the floor anchor, the rover, the destination flag,
@@ -141,7 +141,6 @@ internal fun ARSceneScope.ArSceneContent(
                 gridSize = it.gridSize,
                 cellSize = ROUTE_CELL_SIZE,
                 halfSize = FloorSetup.PLAY_AREA_HALF_SIZE,
-                version = it.version,
             )
         }
         routeDots.forEachIndexed { index, dot ->

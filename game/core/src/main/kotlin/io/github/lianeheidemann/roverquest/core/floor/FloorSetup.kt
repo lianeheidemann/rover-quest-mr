@@ -56,7 +56,7 @@ data class FloorSetup(
     /** Places the rover; ignored until the area is confirmed. */
     fun withRover(): FloorSetup = if (areaConfirmed) FloorSetup(areaConfirmed = true, roverPlaced = true) else this
 
-    /** Clears rover, destination and obstacle, keeping the confirmed area ("Recomeçar"). */
+    /** Clears rover, destination and obstacle, keeping the confirmed area (the restart button). */
     fun reset(): FloorSetup = FloorSetup(areaConfirmed = areaConfirmed)
 
     /**

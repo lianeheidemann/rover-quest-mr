@@ -54,10 +54,13 @@ internal class DepthMapper {
     var mapVersion by mutableIntStateOf(0)
         private set
 
-    /** Grows when the map overlay should be rebuilt. */
+    /** Grows when the map overlay should be rebuilt; a counter of its own, never reset. */
     var overlayVersion by mutableIntStateOf(0)
         private set
     private var lastOverlayAtNs = 0L
+
+    /** Obstacle map version the overlay was last rebuilt for. */
+    private var overlayMapVersion = -1
 
     var report by mutableStateOf(DepthReport(DepthQuality.WAITING))
         private set
@@ -65,13 +68,25 @@ internal class DepthMapper {
         private set
     private var lastDepthAtNs = 0L
 
+    /** Depth images keep arriving: none has been missing for longer than [DEPTH_STALE_AFTER_NS]. */
+    var receiving by mutableStateOf(true)
+        private set
+
+    /** When depth images stopped arriving, or `0` while they arrive. */
+    private var missingSinceNs = 0L
+
     private val available: Boolean get() = support != DepthSupport.NONE
 
     /** Reads depth at most every [DEPTH_UPDATE_INTERVAL_NS]. */
     fun update(frame: Frame, anchor: Anchor?, diagnostics: Boolean, showMap: Boolean) {
+        // A replayed recording runs on its own, older clock: restart the timers instead of
+        // waiting for time to catch up with the live session's timestamps.
+        if (frame.timestamp < lastDepthAtNs || frame.timestamp < lastOverlayAtNs) resetClocks()
         if (frame.timestamp - lastDepthAtNs < DEPTH_UPDATE_INTERVAL_NS) return
         val depthFrame = readDepthFrame(frame)
         if (depthFrame == null) {
+            if (missingSinceNs == 0L) missingSinceNs = frame.timestamp
+            if (frame.timestamp - missingSinceNs > DEPTH_STALE_AFTER_NS) receiving = false
             // No image this frame: keep the last one for a moment, then say depth is missing.
             if (frame.timestamp - lastDepthAtNs > DEPTH_STALE_AFTER_NS) {
                 report = analyzeDepth(available, null)
@@ -80,6 +95,8 @@ internal class DepthMapper {
             return
         }
         lastDepthAtNs = frame.timestamp
+        missingSinceNs = 0L
+        receiving = true
         if (anchor != null) updateMap(frame, anchor, depthFrame, showMap)
         if (!diagnostics) return
         report = analyzeDepth(available, depthFrame)
@@ -99,7 +116,7 @@ internal class DepthMapper {
         }
         if (frame.timestamp - lastOverlayAtNs >= OVERLAY_UPDATE_INTERVAL_NS) {
             lastOverlayAtNs = frame.timestamp
-            if (showMap) overlayVersion = obstacleMap.version
+            if (showMap && obstacleMap.version != overlayMapVersion) refreshOverlay()
         }
     }
 
@@ -107,18 +124,27 @@ internal class DepthMapper {
     fun clearReport() {
         report = analyzeDepth(available, null)
         colored = null
+        resetClocks()
+    }
+
+    private fun resetClocks() {
         lastDepthAtNs = 0L
+        lastOverlayAtNs = 0L
+        missingSinceNs = 0L
+        // Given the benefit of the doubt again; a real gap shows after DEPTH_STALE_AFTER_NS.
+        receiving = true
     }
 
     /** A new floor anchor: the map and the floor estimate lived in the old anchor's frame. */
     fun resetMap() {
         obstacleMap.clear()
         floorLevel.reset()
-        mapVersion++
+        mapVersion = obstacleMap.version
         refreshOverlay()
     }
 
     fun refreshOverlay() {
+        overlayMapVersion = obstacleMap.version
         overlayVersion++
     }
 }

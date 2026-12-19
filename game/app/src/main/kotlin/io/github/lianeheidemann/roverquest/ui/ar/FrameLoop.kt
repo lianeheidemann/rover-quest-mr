@@ -5,6 +5,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.withFrameNanos
+import io.github.lianeheidemann.roverquest.core.nav.RoutePlan
 
 /** Longest time slice, in seconds, given to one frame: a stall does not make things jump. */
 private const val MAX_FRAME_SECONDS = 0.1f
@@ -28,4 +29,15 @@ internal fun RunEachFrame(active: Boolean, onFrame: (seconds: Float) -> Boolean)
             }
         }
     }
+}
+
+/**
+ * Plays the rover's motion along [route], its greeting and its victory dance, one frame at a time.
+ * Everything waits while [tracking] (camera and floor anchor) is lost.
+ */
+@Composable
+internal fun RunRoverAnimations(game: GameState, route: RoutePlan?, tracking: Boolean) {
+    RunEachFrame(game.motion.isRunning) { seconds -> game.stepMotion(seconds, tracking, route is RoutePlan.Route) }
+    RunEachFrame(game.greeting != null) { seconds -> game.stepGreeting(seconds, tracking) }
+    RunEachFrame(game.dance != null) { seconds -> game.stepDance(seconds, tracking) }
 }
