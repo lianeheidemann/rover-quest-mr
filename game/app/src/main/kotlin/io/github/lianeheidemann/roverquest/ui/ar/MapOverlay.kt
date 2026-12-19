@@ -23,15 +23,16 @@ private const val OVERLAY_HEIGHT = 0.001f
  * green = seen free, red = obstacle seen by depth, orange = kept clear for the rover (or the
  * manual obstacle). Unknown cells are not drawn.
  *
- * @param colors one ARGB color per cell, row by row, as produced by `gridColors`.
- * @param version changes whenever [colors] change, to rebuild the meshes.
+ * @param colors one ARGB color per cell, row by row, as produced by `gridColors`. A new array
+ *   rebuilds the meshes, so pass a fresh one whenever the colors change.
  */
 @Composable
-internal fun SceneScope.MapOverlay(colors: IntArray, gridSize: Int, cellSize: Float, halfSize: Float, version: Int) {
+internal fun SceneScope.MapOverlay(colors: IntArray, gridSize: Int, cellSize: Float, halfSize: Float) {
     for (argb in intArrayOf(COLOR_FREE, COLOR_CLEARANCE, COLOR_OCCUPIED)) {
         val material = remember(materialLoader, argb) { materialLoader.createColorInstance(Color(argb)) }
         // A new geometry per update: the number of cells of each color changes every time.
-        key(argb, version) {
+        // Arrays compare by identity, so each new color array is a new key.
+        key(argb, colors) {
             val vertices = remember { cellQuads(colors, argb, gridSize, cellSize, halfSize) }
             if (vertices.isNotEmpty()) {
                 val geometry = remember {

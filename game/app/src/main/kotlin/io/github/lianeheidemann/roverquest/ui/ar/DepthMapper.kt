@@ -54,10 +54,13 @@ internal class DepthMapper {
     var mapVersion by mutableIntStateOf(0)
         private set
 
-    /** Grows when the map overlay should be rebuilt. */
+    /** Grows when the map overlay should be rebuilt; a counter of its own, never reset. */
     var overlayVersion by mutableIntStateOf(0)
         private set
     private var lastOverlayAtNs = 0L
+
+    /** Obstacle map version the overlay was last rebuilt for. */
+    private var overlayMapVersion = -1
 
     var report by mutableStateOf(DepthReport(DepthQuality.WAITING))
         private set
@@ -99,7 +102,7 @@ internal class DepthMapper {
         }
         if (frame.timestamp - lastOverlayAtNs >= OVERLAY_UPDATE_INTERVAL_NS) {
             lastOverlayAtNs = frame.timestamp
-            if (showMap) overlayVersion = obstacleMap.version
+            if (showMap && obstacleMap.version != overlayMapVersion) refreshOverlay()
         }
     }
 
@@ -119,6 +122,7 @@ internal class DepthMapper {
     }
 
     fun refreshOverlay() {
+        overlayMapVersion = obstacleMap.version
         overlayVersion++
     }
 }

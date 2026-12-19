@@ -36,8 +36,8 @@ private const val DESTINATION_MODEL_ASSET = "models/destination-flag-lite.glb"
 /** Height of the destination flag, in meters. */
 private const val DESTINATION_MODEL_SIZE = 0.3f
 
-/** The debug map overlay: cell colors and the version they were built for. */
-internal class MapOverlayData(val colors: IntArray, val gridSize: Int, val version: Int)
+/** The debug map overlay: one color per cell of a square grid. */
+internal class MapOverlayData(val colors: IntArray, val gridSize: Int)
 
 /**
  * The 3D scene: the placement reticle and, on the floor anchor, the rover, the destination flag,
@@ -141,7 +141,6 @@ internal fun ARSceneScope.ArSceneContent(
                 gridSize = it.gridSize,
                 cellSize = ROUTE_CELL_SIZE,
                 halfSize = FloorSetup.PLAY_AREA_HALF_SIZE,
-                version = it.version,
             )
         }
         routeDots.forEachIndexed { index, dot ->

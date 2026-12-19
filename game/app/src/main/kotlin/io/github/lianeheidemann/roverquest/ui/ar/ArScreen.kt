@@ -81,9 +81,12 @@ fun ArScreen(onSessionFailed: (String) -> Unit) {
     val route = remember(setup, depth.mapVersion, depth.mapping, game.routeStart) {
         planRoute(setup, map, rover = game.routeStart)
     }
-    val overlay = remember(setup, depth.overlayVersion, depth.mapping, showMap) {
+    // Rebuilt when the rover stops somewhere new too; while it drives, the map's own refresh
+    // (at most once per second) is enough and keeps the many quads from being rebuilt every frame.
+    val overlayStart = game.routeStart.takeUnless { motion.isRunning }
+    val overlay = remember(setup, depth.overlayVersion, depth.mapping, showMap, overlayStart) {
         if (!showMap) null
-        else MapOverlayData(gridColors(buildGrid(setup, map, game.routeStart), map), depth.obstacleMap.size, depth.overlayVersion)
+        else MapOverlayData(gridColors(buildGrid(setup, map, game.routeStart), map), depth.obstacleMap.size)
     }
     val roverPose = game.roverPose(route)
     // No dots once arrived: the rover stops just short of the flag, with nothing left to drive.
