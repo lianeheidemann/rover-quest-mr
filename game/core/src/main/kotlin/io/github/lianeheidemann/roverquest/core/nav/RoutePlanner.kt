@@ -101,9 +101,18 @@ private fun freeAround(grid: OccupancyGrid, map: ObstacleMap, point: FloorPoint)
  * [RoutePlan.NeedsScan].
  */
 fun planRoute(setup: FloorSetup, map: ObstacleMap? = null, rover: FloorPoint = FloorPoint.ORIGIN): RoutePlan? {
+    if (setup.destination == null || !setup.roverPlaced) return null
+    return planRoute(setup, buildGrid(setup, map, rover), map, rover)
+}
+
+/**
+ * Same as the other [planRoute], on a [grid] already built by [buildGrid] from the same [setup],
+ * [map] and [rover], so the caller can reuse that grid (for the debug overlay) instead of
+ * building it twice.
+ */
+fun planRoute(setup: FloorSetup, grid: OccupancyGrid, map: ObstacleMap?, rover: FloorPoint): RoutePlan? {
     val destination = setup.destination ?: return null
     if (!setup.roverPlaced) return null
-    val grid = buildGrid(setup, map, rover)
     val start = grid.cellAt(rover) ?: return RoutePlan.Blocked(NoPathReason.OUT_OF_GRID)
     val marked = grid.cellAt(destination) ?: return RoutePlan.Blocked(NoPathReason.OUT_OF_GRID)
     // Next to furniture the destination's own cell can be blocked: aim for the closest open floor
