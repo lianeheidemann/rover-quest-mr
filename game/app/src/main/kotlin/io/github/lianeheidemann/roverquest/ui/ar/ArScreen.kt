@@ -303,7 +303,8 @@ fun ArScreen(onSessionFailed: (String) -> Unit) {
             onTapModeChange = game::selectTapMode,
             hasObstacle = setup.obstacle != null,
             onRemoveObstacle = game::removeObstacle,
-            showRestart = setup.roverPlaced && game.greeting == null,
+            // A lost anchor never comes back, so a greeting would wait forever: ↻ must still show.
+            showRestart = setup.roverPlaced && (game.greeting == null || hint == SetupHint.ANCHOR_LOST),
             onRestart = ::restart,
             canGo = setup.phase == SetupPhase.READY && route is RoutePlan.Route &&
                 !motion.isRunning && !arrived,
