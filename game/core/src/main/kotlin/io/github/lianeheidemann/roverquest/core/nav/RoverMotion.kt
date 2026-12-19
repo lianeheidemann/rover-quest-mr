@@ -13,6 +13,13 @@ const val ROVER_SPEED = 0.15f
 /** Turning speed, in degrees per second. */
 const val ROVER_TURN_SPEED = 120f
 
+/** How fast the rover drives and turns, as a multiple of [ROVER_SPEED] and [ROVER_TURN_SPEED]. */
+enum class RoverSpeed(val factor: Float) {
+    NORMAL(1f),
+    FAST(1.5f),
+    FASTEST(2f),
+}
+
 /** Above this heading error the rover stops and turns in place before driving on. */
 const val TURN_IN_PLACE_ABOVE = 20f
 
@@ -97,8 +104,9 @@ data class RoverMotion(
      *
      * @param tracking camera and floor anchor are tracking; otherwise the rover pauses.
      * @param routeAvailable a route through known free floor exists; otherwise the rover pauses.
+     * @param speed how fast it drives and turns; the route and its corners stay the same.
      */
-    fun step(seconds: Float, tracking: Boolean, routeAvailable: Boolean): RoverMotion {
+    fun step(seconds: Float, tracking: Boolean, routeAvailable: Boolean, speed: RoverSpeed = RoverSpeed.NORMAL): RoverMotion {
         if (!isRunning) return this
         if (!tracking) return copy(status = MotionStatus.PAUSED, pauseReason = PauseReason.TRACKING_LOST)
         if (!routeAvailable || route.size < 2) return copy(status = MotionStatus.PAUSED, pauseReason = PauseReason.NO_ROUTE)
@@ -106,7 +114,8 @@ data class RoverMotion(
         var position = pose.position
         var heading = pose.heading
         var index = target
-        var time = seconds
+        // A faster rover covers the same route in less time: drive and turns both scale.
+        var time = seconds * speed.factor
         var status = MotionStatus.DRIVING
 
         while (time > 1e-4f) {

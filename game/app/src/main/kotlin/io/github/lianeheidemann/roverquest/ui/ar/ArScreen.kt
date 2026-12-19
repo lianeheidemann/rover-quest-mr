@@ -170,6 +170,8 @@ fun ArScreen(onSessionFailed: (String) -> Unit) {
                 },
                 canChooseNewArea = recordings.playback == null,
                 onNewArea = ::chooseNewArea,
+                speed = game.speed,
+                onSpeedChange = { game.speed = it },
             )
             // A replay starts over at the area question: the panel must stay to go back to live.
             if (diagnosticOn && (setup.areaConfirmed || recordings.playback != null)) {

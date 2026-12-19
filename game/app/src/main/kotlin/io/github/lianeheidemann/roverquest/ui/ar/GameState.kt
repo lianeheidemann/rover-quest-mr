@@ -23,6 +23,7 @@ import io.github.lianeheidemann.roverquest.core.nav.RoverDance
 import io.github.lianeheidemann.roverquest.core.nav.RoverGreeting
 import io.github.lianeheidemann.roverquest.core.nav.RoverMotion
 import io.github.lianeheidemann.roverquest.core.nav.RoverPose
+import io.github.lianeheidemann.roverquest.core.nav.RoverSpeed
 import io.github.sceneview.ar.arcore.createAnchorOrNull
 
 internal const val TAG = "RoverQuest"
@@ -44,6 +45,9 @@ internal class GameState {
     var floorAnchor by mutableStateOf<Anchor?>(null)
         private set
     var anchorState by mutableStateOf(TrackingState.TRACKING)
+
+    /** How fast the rover drives; the player's choice, kept across restarts. */
+    var speed by mutableStateOf(RoverSpeed.NORMAL)
 
     /** Rover driving along the route. */
     var motion by mutableStateOf(RoverMotion())
@@ -169,7 +173,7 @@ internal class GameState {
 
     /** One frame of driving; returns whether the rover still runs. */
     fun stepMotion(seconds: Float, tracking: Boolean, routeAvailable: Boolean): Boolean {
-        motion = motion.step(seconds, tracking, routeAvailable)
+        motion = motion.step(seconds, tracking, routeAvailable, speed)
         return motion.isRunning
     }
 
