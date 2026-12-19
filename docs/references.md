@@ -1,24 +1,24 @@
-# Referências
+# References
 
-Documentação consultada no desenvolvimento do RoverQuest. Para o SceneView, use sempre a documentação e o `llms.txt` da versão instalada.
+Documentation consulted during RoverQuest development. For SceneView, always use the documentation and `llms.txt` corresponding to the installed version.
 
 ## ARCore
 
 - [Google — ARCore Android SDK](https://developers.google.com/ar/develop/java/quickstart)
-- [Google — Dispositivos compatíveis](https://developers.google.com/ar/devices)
+- [Google — Supported devices](https://developers.google.com/ar/devices)
 - [Google — ARCore Recording & Playback (Android)](https://developers.google.com/ar/develop/java/recording-and-playback/introduction)
 
-## Profundidade
+## Depth
 
 - [Google — ARCore Depth API](https://developers.google.com/ar/develop/depth)
-- [Google — Depth API para Android](https://developers.google.com/ar/develop/java/depth/overview)
-- [Google — Raw Depth no Android](https://developers.google.com/ar/develop/java/depth/raw-depth)
+- [Google — Depth API for Android](https://developers.google.com/ar/develop/java/depth/overview)
+- [Google — Raw Depth on Android](https://developers.google.com/ar/develop/java/depth/raw-depth)
 
-## Renderização e interface
+## Rendering and UI
 
-- [SceneView — Android AR, exemplos e `llms.txt`](https://github.com/sceneview/sceneview)
+- [SceneView — Android AR, examples, and `llms.txt`](https://github.com/sceneview/sceneview)
 - [Jetpack Compose](https://developer.android.com/compose)
 
-## Testes
+## Testing
 
-- [Android — Testes locais](https://developer.android.com/training/testing/local-tests)
+- [Android — Local tests](https://developer.android.com/training/testing/local-tests)
