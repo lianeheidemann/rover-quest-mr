@@ -1,19 +1,23 @@
 package io.github.lianeheidemann.roverquest.ui.ar
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.IntSize
-import com.google.ar.core.Anchor
 import com.google.ar.core.HitResult
 import com.google.ar.core.Plane
-import com.google.ar.core.TrackingState
+import com.google.ar.core.Pose
 import io.github.lianeheidemann.roverquest.core.floor.FloorPoint
 import io.github.lianeheidemann.roverquest.core.floor.FloorSetup
 import io.github.lianeheidemann.roverquest.core.nav.ROUTE_CELL_SIZE
 import io.github.lianeheidemann.roverquest.core.nav.RoverPose
 import io.github.sceneview.ar.ARSceneScope
+import io.github.sceneview.ar.arcore.position
+import io.github.sceneview.ar.arcore.rotation
 import io.github.sceneview.math.Position
 import io.github.sceneview.math.Rotation
 import io.github.sceneview.math.Size
@@ -43,25 +47,28 @@ internal class MapOverlayData(val colors: IntArray, val gridSize: Int)
  * The 3D scene: the placement reticle and, on the floor anchor, the rover, the destination flag,
  * the manual obstacle, the route dots and the debug map. Only draws; the state comes from outside.
  *
+ * The rover and flag models stay in the scene for the whole AR session and are only hidden:
+ * SceneView destroys a model's entities together with its node, and a model reloaded into the same
+ * scene came back too small or out of place after a restart. So the scene follows the anchor's pose
+ * with a plain node that never leaves, instead of an `AnchorNode`, which is rebuilt for each anchor.
+ *
+ * @param anchorPose world pose of the floor anchor, or `null` without one.
+ * @param anchorTracking the floor anchor is tracking; everything on it is hidden otherwise.
  * @param roverLift how high the rover is off the floor (its victory hops), in meters.
  * @param hiddenDots dots the rover already drove over, from the start of [routeDots].
- * @param modelGeneration bumped when the rover is removed: SceneView destroys a model's entities
- *   together with its node, so a reused instance would come back invisible. A new one is loaded as
- *   soon as the old rover leaves, before the next tap, so the stand-in shapes are not seen.
  */
 @Composable
 internal fun ARSceneScope.ArSceneContent(
     viewSize: IntSize,
     onReticleHit: (HitResult?) -> Unit,
-    anchor: Anchor?,
-    onAnchorState: (TrackingState) -> Unit,
+    anchorPose: Pose?,
+    anchorTracking: Boolean,
     roverPose: RoverPose,
     roverLift: Float,
     setup: FloorSetup,
     routeDots: List<FloorPoint>,
     hiddenDots: Int,
     overlay: MapOverlayData?,
-    modelGeneration: Int,
 ) {
     val roverBody = remember(materialLoader) {
         materialLoader.createColorInstance(Color(0xFFF5A623), roughness = 0.5f)
@@ -81,8 +88,11 @@ internal fun ARSceneScope.ArSceneContent(
     val reticleMark = remember(materialLoader) {
         materialLoader.createUnlitColorInstance(Color.White.copy(alpha = 0.8f))
     }
-    val roverModel = key(modelGeneration) { rememberModelInstance(modelLoader, ROVER_MODEL_ASSET) }
-    val destinationModel = key(modelGeneration) { rememberModelInstance(modelLoader, DESTINATION_MODEL_ASSET) }
+    val roverModel = rememberModelInstance(modelLoader, ROVER_MODEL_ASSET)
+    val destinationModel = rememberModelInstance(modelLoader, DESTINATION_MODEL_ASSET)
+    // Kept while the flag is hidden, so its node does not leave the scene with the destination.
+    var flagAt by remember { mutableStateOf(FloorPoint.ORIGIN) }
+    setup.destination?.let { flagAt = it }
 
     // Always on: after both are placed, a tap moves the destination or the obstacle.
     if (viewSize != IntSize.Zero) {
@@ -96,13 +106,17 @@ internal fun ARSceneScope.ArSceneContent(
         }
     }
 
-    anchor ?: return
-    AnchorNode(anchor = anchor, onTrackingStateChanged = onAnchorState) {
+    Node(
+        position = anchorPose?.position ?: Position(),
+        rotation = anchorPose?.rotation ?: Rotation(),
+        isVisible = anchorPose != null && anchorTracking,
+    ) {
         val model = roverModel
         // The rover turns to face where it will go: the route, or the destination.
         Node(
             position = Position(x = roverPose.position.x, y = roverLift, z = roverPose.position.z),
             rotation = Rotation(y = roverPose.heading),
+            isVisible = setup.roverPlaced,
         ) {
             if (model != null) {
                 // Standing on the floor at the anchor origin, facing -Z.
@@ -153,17 +167,18 @@ internal fun ARSceneScope.ArSceneContent(
                 )
             }
         }
-        setup.destination?.let { destination ->
-            val flag = destinationModel
-            if (flag != null) {
-                // Standing on the floor at the destination.
-                ModelNode(
-                    modelInstance = flag,
-                    scaleToUnits = DESTINATION_MODEL_SIZE,
-                    centerOrigin = Position(0f, -1f, 0f),
-                    position = Position(x = destination.x, z = destination.z),
-                )
-            } else {
+        val flag = destinationModel
+        if (flag != null) {
+            // Standing on the floor at the destination; hidden, not removed, without one.
+            ModelNode(
+                modelInstance = flag,
+                scaleToUnits = DESTINATION_MODEL_SIZE,
+                centerOrigin = Position(0f, -1f, 0f),
+                position = Position(x = flagAt.x, z = flagAt.z),
+                isVisible = setup.destination != null,
+            )
+        } else {
+            setup.destination?.let { destination ->
                 // Simple marker while the model loads (or if it fails).
                 CylinderNode(
                     radius = 0.08f,

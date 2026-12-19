@@ -4,7 +4,6 @@ import android.util.Log
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -61,10 +60,6 @@ internal class GameState {
 
     /** Victory dance when the rover reaches the destination. */
     var dance by mutableStateOf<RoverDance?>(null)
-        private set
-
-    /** Bumped when the rover is removed, to load fresh 3D models for the next one. */
-    var modelGeneration by mutableIntStateOf(0)
         private set
 
     /** Latest camera position in world space, written every frame. */
@@ -200,8 +195,6 @@ internal class GameState {
 
     /** "Recomeçar": removes the rover and everything placed, keeping the accepted floor area. */
     fun restart() {
-        // Its models go with the rover's nodes: load fresh ones for the next rover.
-        if (floorAnchor != null) modelGeneration++
         floorAnchor?.detach()
         floorAnchor = null
         setup = setup.reset()

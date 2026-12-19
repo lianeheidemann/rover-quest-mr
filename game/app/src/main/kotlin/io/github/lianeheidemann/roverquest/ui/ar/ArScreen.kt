@@ -130,15 +130,14 @@ fun ArScreen(onSessionFailed: (String) -> Unit) {
             ArSceneContent(
                 viewSize = session.viewSize,
                 onReticleHit = { session.reticleHit = it },
-                anchor = game.floorAnchor,
-                onAnchorState = { game.anchorState = it },
+                anchorPose = session.anchorPose,
+                anchorTracking = game.anchorState == TrackingState.TRACKING,
                 roverPose = game.roverPose(route),
                 roverLift = game.dance?.lift ?: 0f,
                 setup = setup,
                 routeDots = planned.routeDots,
                 hiddenDots = planned.hiddenDots,
                 overlay = planned.overlay,
-                modelGeneration = game.modelGeneration,
             )
         }
 
