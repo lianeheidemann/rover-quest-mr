@@ -1,6 +1,8 @@
 package io.github.lianeheidemann.roverquest.core.nav
 
 import io.github.lianeheidemann.roverquest.core.floor.FloorPoint
+import io.github.lianeheidemann.roverquest.core.floor.FloorSetup
+import io.github.lianeheidemann.roverquest.core.floor.SetupPhase
 import io.github.lianeheidemann.roverquest.core.floor.headingDegrees
 import kotlin.math.abs
 import kotlin.math.min
@@ -148,6 +150,14 @@ data class RoverMotion(
         return copy(pose = RoverPose(position, heading), status = status, pauseReason = null, target = index)
     }
 }
+
+/**
+ * Whether the player may start the rover: rover and destination placed, a route through floor
+ * seen as free, and the rover neither driving nor already at the destination.
+ */
+fun canStart(setup: FloorSetup, route: RoutePlan?, motion: RoverMotion): Boolean =
+    setup.phase == SetupPhase.READY && route is RoutePlan.Route &&
+        !motion.isRunning && motion.status != MotionStatus.ARRIVED
 
 /**
  * Distance along the segment [from] → [to] to the first point within [radius] of [center], or

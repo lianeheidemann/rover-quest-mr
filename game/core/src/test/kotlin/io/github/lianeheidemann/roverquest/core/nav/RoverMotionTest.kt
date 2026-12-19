@@ -141,6 +141,18 @@ class RoverMotionTest {
     }
 
     @Test
+    fun `the rover can only start when ready, with a route, and waiting`() {
+        val placed = FloorSetup().confirmArea().withRover()
+        val ready = (placed.placeDestination(1f, 0f, 0f) as PlacementResult.Accepted).setup
+        val route = planRoute(ready)
+        assertTrue(canStart(ready, route, RoverMotion()))
+        assertFalse(canStart(placed, planRoute(placed), RoverMotion()))
+        assertFalse(canStart(ready, RoutePlan.NeedsScan, RoverMotion()))
+        assertFalse(canStart(ready, route, RoverMotion().start(straightAhead)))
+        assertFalse(canStart(ready, route, RoverMotion(status = MotionStatus.ARRIVED)))
+    }
+
+    @Test
     fun `hints follow the drive`() {
         val ready = (FloorSetup().confirmArea().withRover().placeDestination(1f, 0f, 0f) as PlacementResult.Accepted).setup
         fun hint(driving: Boolean = false, arrived: Boolean = false, needsScan: Boolean = false) =
