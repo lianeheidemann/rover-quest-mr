@@ -2,18 +2,18 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/readme/roverquest-rover-and-flag.png">
     <source media="(prefers-color-scheme: light)" srcset="assets/readme/roverquest-app-icon-ligth.png">
-    <img src="assets/readme/roverquest-app-icon-ligth.png" alt="Ícone do app RoverQuest" width="30%">
+    <img src="assets/readme/roverquest-app-icon-ligth.png" alt="RoverQuest app icon" width="30%">
   </picture>
 </p>
 
 <h1 align="center">RoverQuest</h1>
 
 <p align="center">
-  <img src="assets/badge/badge_em-construcao-azul-v1.svg">
-  <a href="https://github.com/lianeheidemann/rover-quest-mr/releases/latest"><img src="assets/badge/badge_download-apk-demo-v1.svg" alt="Download APK da versão demo"></a>
+  <img src="assets/badge/badge_em-construcao-azul-v1.svg" alt="Under development">
+  <a href="https://github.com/lianeheidemann/rover-quest-mr/releases/latest"><img src="assets/badge/badge_download-apk-demo-v1.svg" alt="Download the demo APK"></a>
   <a href="https://github.com/lianeheidemann/rover-quest-mr/actions/workflows/ci.yml"><img src="https://raw.githubusercontent.com/lianeheidemann/rover-quest-mr/badges/ci.svg" alt="CI"></a>
   <br>
-  <br><img width="100%" alt="Faixa de aviso" src="assets/fun/caution-tape/caution-tape-larga-v4.svg" />
+  <br><img width="100%" alt="Caution banner" src="assets/fun/caution-tape/caution-tape-larga-v4.svg" />
 </p>
 
 <p align="center">
@@ -27,57 +27,57 @@
 </p>
 
 <p align="center">
-  Jogo de realidade mista para Android em que você guia um pequeno rover virtual pela sua casa: ele enxerga os objetos reais ao redor e encontra sozinho o caminho para desviar deles.
+  A mixed reality game for Android where you guide a little virtual rover around your home: it senses real-world objects and finds its own way around them.
 </p>
 
-## O jogo
+## The game
 
-Sua casa vira a fase. Caixas, livros e almofadas de verdade se tornam obstáculos para um pequeno rover virtual que enxerga o ambiente e encontra o próprio caminho.
+Your home becomes the game level. Real boxes, books, and cushions turn into obstacles for a little virtual rover that perceives its surroundings and finds its own path.
 
-| Modo | Como jogar | O que tem de especial |
+| Mode | How to play | What makes it special |
 | --- | --- | --- |
-| 🧱 **Monte o labirinto** | Espalhe objetos reais para deixar o caminho do rover o mais longo possível, sem bloqueá-lo totalmente. Quanto maior a rota, mais pontos. | Você é o criador da fase, e cada partida é diferente. |
-| 🔋 **Coleta** | Baterias e cristais aparecem pelo chão. Escolha a ordem de coleta e vença o relógio. | Estratégia rápida: o rover obedece, você decide. |
-| 👀 **Esconde-esconde** | Itens ficam escondidos atrás dos seus móveis e só aparecem quando você dá a volta neles. | Os objetos virtuais se escondem atrás dos reais, como se estivessem mesmo ali. |
+| 🧱 **Build a Maze** | Arrange real objects to make the rover's path as long as possible without blocking it completely. The longer the route, the more points you earn. | You design the level, and every round is different. |
+| 🔋 **Collection** | Batteries and crystals appear on the floor. Choose the collection order and beat the clock. | Fast-paced strategy: the rover follows your commands, but you make the decisions. |
+| 👀 **Hide and Seek** | Items hide behind your furniture and only become visible when you move around it. | Virtual objects hide behind real ones, as though they were actually there. |
 
-**O rover tem personalidade:** fica curioso ao explorar, se assusta com obstáculos e comemora quando chega.
+**The rover has a personality:** it gets curious while exploring, startles at obstacles, and celebrates when it reaches its destination.
 
-> 🚧 Em desenvolvimento: os modos acima são a proposta do jogo e ainda não estão implementados.
+> 🚧 Under development: the modes above are planned gameplay concepts and have not yet been implemented.
 
-## Versão beta
+## Beta version
 
 <p align="center">
-  <img width="30%" src="https://github.com/lianeheidemann/readme-components/blob/develop/material/my-creations/image/cute-bunny-v1.png" ><img src="assets/interface/interface-v2.webp" alt="Versão beta do RoverQuest: piso detectado, rover e destino posicionados e rota desviando de um obstáculo virtual" width="40%">
+  <img width="30%" src="https://github.com/lianeheidemann/readme-components/blob/develop/material/my-creations/image/cute-bunny-v1.png" ><img src="assets/interface/interface-v2.webp" alt="RoverQuest beta: detected floor, placed rover and destination, and a route around a virtual obstacle" width="40%">
 </p>
 
-> **Já funciona:** detecção do piso, rover e destino por toque, rota com A* e desvio de obstáculo virtual.  
-> **Em desenvolvimento:** obstáculos reais pela câmera, movimento do rover e modos de jogo.
+> **Already working:** floor detection, tap-to-place rover and destination, A* pathfinding, and avoidance of a virtual obstacle.  
+> **In development:** real-world obstacles through the camera, rover movement, and gameplay modes.
 
-## Requisitos
+## Requirements
 
-| Item | Requisito |
+| Item | Requirement |
 | --- | --- |
-| Android | 7.0 ou superior |
-| ARCore | Obrigatório: o modelo precisa estar na [lista de dispositivos compatíveis](https://developers.google.com/ar/devices) |
-| App | [Google Play Services for AR](https://play.google.com/store/apps/details?id=com.google.ar.core) instalado |
+| Android | 7.0 or later |
+| ARCore | Required: your device must appear on the [supported devices list](https://developers.google.com/ar/devices) |
+| App | [Google Play Services for AR](https://play.google.com/store/apps/details?id=com.google.ar.core) must be installed |
 
-Testado no Galaxy S23 Ultra. Para instalar, baixe o APK em [Releases](https://github.com/lianeheidemann/rover-quest-mr/releases/latest) e permita a instalação de fontes desconhecidas.
+Tested on the Galaxy S23 Ultra. To install, download the APK from [Releases](https://github.com/lianeheidemann/rover-quest-mr/releases/latest) and allow installation from unknown sources.
 
-## Onde jogar
+## Where to play
 
 > [!IMPORTANT]
-> O rover enxerga o ambiente pela câmera do celular. Escolha bem o lugar para ele não se confundir.
+> The rover perceives its surroundings through your phone's camera. Choose a suitable place to help it track the environment reliably.
 
-| ✅ Prefira | ❌ Evite |
+| ✅ Recommended | ❌ Avoid |
 | --- | --- |
-| Ambiente bem iluminado, de dia ou com luz acesa | Penumbra, contraluz ou sol forte direto na câmera |
-| Piso com alguma textura (madeira, tapete, piso estampado) | Piso liso de cor única, brilhante ou espelhado |
-| Área livre de uns 2 × 2 m, com espaço para você andar ao redor | Corredores apertados ou cantos onde não dá para circular |
-| Obstáculos grandes e opacos: caixas, livros empilhados, almofadas | Vidro, espelhos, objetos finos (pés de cadeira, cabos) ou muito pequenos |
-| Cena parada enquanto joga | Pessoas e animais passando na frente da câmera |
+| A well-lit room, in daylight or with the lights on | Dim lighting, backlighting, or strong sunlight shining directly into the camera |
+| A textured floor (wood, carpet, or patterned tiles) | Smooth, solid-colored, shiny, or reflective floors |
+| An open area of about 2 × 2 m, with room to walk around | Narrow hallways or corners where you cannot move around |
+| Large, opaque obstacles: boxes, stacked books, cushions | Glass, mirrors, thin objects (chair legs, cables), or very small objects |
+| A mostly static scene while playing | People or pets moving in front of the camera |
 
-**Dicas:** antes de posicionar o rover, mova o celular devagar apontando para o piso até aparecerem os pontos brancos; mantenha o celular a cerca de 0,5–3 m dos obstáculos; se aparecer o aviso de rastreamento perdido, volte a apontar para o piso, devagar.
+**Tips:** before placing the rover, slowly point and move your phone over the floor until white tracking dots appear. Keep your phone approximately 0.5–3 m from obstacles. If a tracking-lost warning appears, slowly aim the camera back at the floor.
 
-## Licença
+## License
 
-Distribuído sob a [licença MIT](LICENSE). Os ícones da interface vêm do [Material Design](https://fonts.google.com/icons) ([Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0)).
+Distributed under the [MIT License](LICENSE). Interface icons are from [Material Design](https://fonts.google.com/icons) ([Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0)).

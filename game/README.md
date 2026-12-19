@@ -1,38 +1,35 @@
-# RoverQuest — código do jogo
+# RoverQuest — Game Code
 
-Projeto Android em Kotlin com dois módulos Gradle. Visão geral do jogo no [README principal](../README.md);
-plano e status em [docs/step-by-step.md](../docs/step-by-step.md).
+An Android project written in Kotlin with two Gradle modules. See the [main README](../README.md) for a game overview and [docs/step-by-step.md](../docs/step-by-step.md) for the implementation plan and status.
 
-| Módulo | Conteúdo |
+| Module | Contents |
 | --- | --- |
-| `:app` | Aplicativo Android: sessão AR (ARCore + SceneView), cena 3D e interface em Jetpack Compose |
-| `:core` | Regras do jogo em Kotlin puro, sem Android, com testes JUnit |
+| `:app` | Android application: AR session (ARCore + SceneView), 3D scene, and Jetpack Compose UI |
+| `:core` | Pure Kotlin game logic, independent of Android, with JUnit tests |
 
-A dependência é em um sentido só: `:app` usa `:core`. Versões fixas em [`gradle/libs.versions.toml`](gradle/libs.versions.toml).
+Dependencies flow in only one direction: `:app` depends on `:core`. Dependency versions are pinned in [`gradle/libs.versions.toml`](gradle/libs.versions.toml).
 
-## Requisitos
+## Requirements
 
 - JDK 17+
-- Android SDK com a plataforma de `compileSdk` (`app/build.gradle.kts`), via `ANDROID_HOME` ou `local.properties`
-- Celular com ARCore (testado no Galaxy S23 Ultra); o emulador não é suportado
+- Android SDK with the required `compileSdk` platform (`app/build.gradle.kts`), configured through `ANDROID_HOME` or `local.properties`
+- An ARCore-compatible phone (tested on the Galaxy S23 Ultra); the emulator is not supported
 
-## Comandos
+## Commands
 
-Dentro de `game/`:
+Run from `game/`:
 
 ```bash
-./gradlew :core:test                # testes da lógica
-./gradlew :app:compileDebugKotlin   # confere se o app compila
-./gradlew :app:assembleDebug        # gera app/build/outputs/apk/debug/app-debug.apk
-./gradlew :app:installDebug         # instala no celular via adb
-adb logcat -s RoverQuest            # logs do app
+./gradlew :core:test                # run logic tests
+./gradlew :app:compileDebugKotlin   # verify that the app compiles
+./gradlew :app:assembleDebug        # generate app/build/outputs/apk/debug/app-debug.apk
+./gradlew :app:installDebug         # install on the phone through adb
+adb logcat -s RoverQuest            # app logs
 ```
 
-APKs prontos ficam em [Releases](https://github.com/lianeheidemann/rover-quest-mr/releases): um a cada merge na
-`main` e um [APK de teste da `develop`](https://github.com/lianeheidemann/rover-quest-mr/releases/download/test-develop/RoverQuest-develop.apk)
-(**Actions → APK de teste → Run workflow**, para qualquer branch).
+Prebuilt APKs are available under [Releases](https://github.com/lianeheidemann/rover-quest-mr/releases): one for each merge into `main` and a [`develop` test APK](https://github.com/lianeheidemann/rover-quest-mr/releases/download/test-develop/RoverQuest-develop.apk) (**Actions → Test APK → Run workflow**, for any branch).
 
-## Arquitetura
+## Architecture
 
 ```mermaid
 flowchart LR
@@ -43,7 +40,7 @@ flowchart LR
         Ar --> Scene("ar/ArSceneContent")
         Ar --> Panels("panels/*")
     end
-    subgraph core [":core · Kotlin puro"]
+    subgraph core [":core · Pure Kotlin"]
         direction TB
         floor("floor") ~~~ depth("depth") ~~~ nav("nav")
     end
@@ -60,43 +57,41 @@ flowchart LR
 
 ### `:app` — `io.github.lianeheidemann.roverquest.ui`
 
-| Arquivo | Responsabilidade |
+| File | Responsibility |
 | --- | --- |
-| `RoverQuestApp.kt` | Permissão da câmera, checagem do ARCore e escolha da tela |
-| `ar/ArScreen.kt` | Tela do jogo: liga sessão AR, estado, cena e painéis |
-| `ar/GameState.kt` | Estado da partida e ações do jogador, repassadas ao `:core` |
-| `ar/DepthMapper.kt` | Profundidade do ARCore a 10 Hz → mapa de obstáculos e diagnóstico |
-| `ar/SessionRecordings.kt` | Grava e repete sessões do ARCore |
-| `ar/FrameLoop.kt` | Loop por quadro do rover, da saudação e da dança |
-| `ar/ArSceneContent.kt`, `ar/MapOverlay.kt` | Nós 3D (rover, bandeira, obstáculo, rota, retículo) e grade do mapa |
-| `panels/` | Barra de status, painel de instruções e diagnóstico de profundidade |
-| `components/`, `Labels.kt` | Botões reutilizados e textos da interface |
+| `RoverQuestApp.kt` | Camera permission, ARCore availability check, and screen selection |
+| `ar/ArScreen.kt` | Game screen: connects the AR session, state, scene, and panels |
+| `ar/GameState.kt` | Game state and player actions forwarded to `:core` |
+| `ar/DepthMapper.kt` | ARCore depth data at 10 Hz → obstacle map and diagnostics |
+| `ar/SessionRecordings.kt` | Records and replays ARCore sessions |
+| `ar/FrameLoop.kt` | Per-frame update loop for the rover, greeting, and dance |
+| `ar/ArSceneContent.kt`, `ar/MapOverlay.kt` | 3D nodes (rover, flag, obstacle, path, reticle) and map grid |
+| `panels/` | Status bar, instructions panel, and depth diagnostics |
+| `components/`, `Labels.kt` | Reusable buttons and UI strings |
 
 ### `:core` — `io.github.lianeheidemann.roverquest.core`
 
-| Pacote | Responsabilidade |
+| Package | Responsibility |
 | --- | --- |
-| `startup` | O que mostrar antes da AR e nível de suporte à profundidade |
-| `floor` | Rover, destino e obstáculo no piso, validações e avisos (`FloorSetup`, `setupHint`) |
-| `depth` | Leitura de profundidade, projeção para o piso e estimativa do chão (`FloorLevel`) |
-| `nav` | Grade de 5 cm, mapa de obstáculos com histerese, A*, planejamento, movimento e animações do rover |
+| `startup` | Content shown before AR starts and depth support levels |
+| `floor` | Rover, destination, and obstacle placement on the floor; validation and hints (`FloorSetup`, `setupHint`) |
+| `depth` | Depth input, projection onto the floor, and floor-level estimation (`FloorLevel`) |
+| `nav` | 5 cm grid, obstacle map with hysteresis, A*, path planning, movement, and rover animations |
 
-### Princípios
+### Principles
 
-- Posições do jogo são relativas à **âncora do piso**, criada onde o rover é colocado.
-- Regras ficam no `:core`; a interface só mostra estado e envia ações.
-- Profundidade: `DepthMapper` → `projectToFloor` → `FloorLevel` → `ObstacleMap` → `planRoute`.
-- Sem profundidade, o jogo avisa e só o obstáculo manual bloqueia.
+- Game positions are relative to the **floor anchor**, created where the rover is placed.
+- Game rules belong in `:core`; the UI only displays state and dispatches actions.
+- Depth-processing pipeline: `DepthMapper` → `projectToFloor` → `FloorLevel` → `ObstacleMap` → `planRoute`.
+- If depth is unavailable, the game warns the player; only the manually placed obstacle blocks the path.
 
-## Modelos 3D
+## 3D Models
 
-Em `app/src/main/assets/models/`. O jogo usa versões otimizadas dos originais gerados por IA
-(`rover-mini.glb`, `destination-flag.glb`), feitas fora do build:
+Located in `app/src/main/assets/models/`. The game uses optimized versions of the original AI-generated models (`rover-mini.glb`, `destination-flag.glb`), prepared outside the build:
 
 ```bash
 npx gltfpack@1.3.0 -i rover-mini.glb -o rover-mini-lite.glb -si 0.05 -cc -noq
 npx gltfpack@1.3.0 -i destination-flag.glb -o destination-flag-lite.glb -si 0.06 -cc -noq
 ```
 
-Depois, texturas reduzidas de 4096 para 1024 px. `-noq` mantém as posições em float, que o SceneView
-precisa para calcular a escala do modelo.
+The textures were then reduced from 4096 to 1024 px. The `-noq` option preserves floating-point positions, which SceneView needs to calculate model scaling.

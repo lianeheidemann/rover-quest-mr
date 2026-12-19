@@ -1,61 +1,54 @@
 # AGENTS.md
 
-## Projeto
-RoverQuest: jogo de RA para Android (Kotlin), focado em diversão. Um rover virtual usa A* para desviar
-de obstáculos reais detectados pela ARCore Depth API. Aparelho de teste: Galaxy S23 Ultra.
+## Project
+RoverQuest is a fun-focused Android AR game (Kotlin). A virtual rover uses A* to avoid real-world obstacles detected through the ARCore Depth API. Test device: Galaxy S23 Ultra.
 
-O plano oficial é `docs/step-by-step.md`. Leia antes de implementar e siga a ordem das partes.
+The official plan is `docs/step-by-step.md`. Read it before implementing and follow the stages in order.
 
-Todo o código do jogo fica em `game/` (projeto Gradle com os módulos `:app` e `:core`).
+All game code is located in `game/` (a Gradle project with the `:app` and `:core` modules).
 
 ## Git
-- Trabalhe na branch `develop`. Não crie outras branches sem pedido explícito.
-- `main` recebe apenas merge da `develop`, via pull request.
-- Commits pequenos, em inglês, no formato `tipo: descrição` (`feat`, `fix`, `docs`, `test`, `chore`).
+- Work on the `develop` branch. Do not create other branches unless explicitly requested.
+- `main` receives changes only by merging `develop` through a pull request.
+- Make small commits in English, using the `type: description` format (`feat`, `fix`, `docs`, `test`, `chore`).
 
-## Como trabalhar
-- Implemente **uma parte do plano por vez**; não antecipe partes futuras nem crie pastas vazias.
-- Não implemente o que está fora do MVP (ver plano) sem pedido explícito.
-- Ao concluir uma parte, marque os checkboxes correspondentes em `docs/step-by-step.md`.
-- Uma mudança só está pronta quando compila e os testes relevantes passam.
-- O que depende de câmera/ARCore só pode ser validado no aparelho: diga que não foi testado
-  em vez de afirmar que funciona.
-- Detalhes não especificados no plano ficam a critério do código existente; adapte-se a ele.
+## Working Guidelines
+- Implement **one stage of the plan at a time**; do not work ahead or create empty folders.
+- Do not implement anything outside the MVP scope (see plan) unless explicitly requested.
+- After finishing a stage, check the corresponding boxes in `docs/step-by-step.md`.
+- A change is ready only when the project compiles and relevant tests pass.
+- Anything relying on the camera or ARCore can only be validated on a physical device: say it has not been tested rather than claiming it works.
+- For details not specified in the plan, follow the existing code and conventions.
 
-## Modularização
-- Antes de cada implementação, decida onde o código novo deve ficar: no arquivo e pacote de mesma
-  responsabilidade (`ui/ar`, `ui/panels`, `ui/components`, `core/<domínio>`) ou num arquivo novo.
-  Não acrescente uma responsabilidade nova a um arquivo que já faz outra coisa.
-- Avise a autora, antes de implementar, quando achar necessário modularizar. Por exemplo:
-  - um arquivo passou de ~300 linhas;
-  - uma função ou composable mistura várias tarefas;
-  - há lógica repetida;
-  - há regra de jogo fora do `:core`.
+## Modularity
+- Before each implementation, determine where the new code belongs: in the existing file and package with the same responsibility (`ui/ar`, `ui/panels`, `ui/components`, `core/<domain>`), or in a new file.
+- Do not add an unrelated responsibility to an existing file.
+- Inform the author before implementing if you believe modularization is needed. Examples:
+  - a file grows beyond approximately 300 lines;
+  - a function or composable mixes several tasks;
+  - logic is duplicated;
+  - game rules appear outside `:core`.
+- Propose the split and carry it out only when the author requests it.
+- Modularization must reorganize code without changing behavior: the app must still compile and all tests must still pass. Explain which code was moved and where.
 
-  Proponha a divisão e só a faça com o pedido dela.
-- Modularizar é reorganizar sem mudar comportamento: o app deve compilar e os testes devem passar
-  igual; diga o que foi movido para onde.
+## Technical Rules
+- No Unity, C#, AR Foundation, or game engines.
+- The grid, A*, and depth projection belong in the pure Kotlin `:core` module, without Android imports.
+- `:core` receives prepared data (depth, taps, time) and must never access ARCore or Android directly.
+- Game positions (rover, destination, path, obstacles) are relative to the floor anchor, not world coordinates.
+- The UI only displays state and dispatches actions; game rules do not belong in UI code.
+- If depth fails, warn the player and retain the manual obstacle; never claim real obstacles were detected.
+- Pin dependency versions; SceneView evolves quickly, so consult the documentation/`llms.txt` for the installed version rather than generic internet examples.
+- Write code, identifiers, and documentation in English.
 
-## Regras técnicas
-- Sem Unity, C#, AR Foundation ou motores de jogos.
-- Grade, A* e projeção de profundidade ficam no módulo `:core`, Kotlin puro, sem imports Android.
-- `:core` recebe dados prontos (profundidade, toques, tempo); nunca acessa ARCore ou Android.
-- Posições do jogo (rover, destino, rota, obstáculos) são relativas à âncora do piso, não ao mundo.
-- A interface só exibe estado e envia ações; regras de jogo não ficam na UI.
-- Se a profundidade falhar, avise o jogador e mantenha o obstáculo manual; nunca diga que obstáculos foram detectados.
-- Fixe versões de dependências; o SceneView muda rápido: consulte a documentação/`llms.txt`
-  da versão instalada, não exemplos genéricos da internet.
-- Código e identificadores em inglês; documentação em português.
+## Commands
+Run from `game/`:
+- Logic tests: `./gradlew :core:test`
+- Build APK: `./gradlew :app:assembleDebug`
+- Install on phone: `./gradlew :app:installDebug` (or `adb install -r app/build/outputs/apk/debug/app-debug.apk`)
+- App logs: `adb logcat -s RoverQuest`
 
-## Comandos
-Executar dentro de `game/`:
-- Testes da lógica: `./gradlew :core:test`
-- Build do APK: `./gradlew :app:assembleDebug`
-- Instalar no celular: `./gradlew :app:installDebug` (ou `adb install -r app/build/outputs/apk/debug/app-debug.apk`)
-- Logs do app: `adb logcat -s RoverQuest`
+Versions are defined in `game/gradle/libs.versions.toml`; `compileSdk`/`minSdk` are in `game/app/build.gradle.kts`.
 
-Versões ficam em `game/gradle/libs.versions.toml`; `compileSdk`/`minSdk` em `game/app/build.gradle.kts`.
-
-## Badges do README
-Ao mudar, adicionar, remover ou substituir uma tecnologia ou sua versão, atualize as badges do
-`README.md` no mesmo commit, para que sempre reflitam as versões reais do código.
+## README Badges
+Whenever a technology or its version is changed, added, removed, or replaced, update the badges in `README.md` in the same commit so they always reflect the actual versions used in the code.
