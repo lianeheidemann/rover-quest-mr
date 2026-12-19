@@ -3,12 +3,17 @@ package io.github.lianeheidemann.roverquest.ui
 import com.google.ar.core.TrackingFailureReason
 import com.google.ar.core.TrackingState
 import io.github.lianeheidemann.roverquest.core.depth.DepthNotice
+import io.github.lianeheidemann.roverquest.core.depth.FloorLevel
 import io.github.lianeheidemann.roverquest.core.floor.PlacementRejection
 import io.github.lianeheidemann.roverquest.core.floor.SetupHint
 import io.github.lianeheidemann.roverquest.core.nav.NoPathReason
 import io.github.lianeheidemann.roverquest.core.startup.DepthSupport
+import java.util.Locale
+import kotlin.math.hypot
 
 // Texts shown to the player, in Portuguese.
+
+private val PT_BR = Locale.forLanguageTag("pt-BR")
 
 internal fun trackingLabel(state: TrackingState, reason: TrackingFailureReason?): String = when (state) {
     TrackingState.TRACKING -> "Rastreando"
@@ -28,6 +33,10 @@ internal fun depthLabel(support: DepthSupport): String = when (support) {
     DepthSupport.AUTOMATIC_ONLY -> "sem Raw Depth"
     DepthSupport.AUTOMATIC_AND_RAW -> "com Raw Depth"
 }
+
+/** The floor as depth sees it, to check on the phone that it stays steady. */
+internal fun floorEstimateLabel(floor: FloorLevel): String =
+    String.format(PT_BR, "chão %+.1f cm · incl. %.1f%%", floor.a * 100, hypot(floor.b, floor.c) * 100)
 
 internal fun hintLabel(hint: SetupHint, blocked: NoPathReason?): String = when (hint) {
     SetupHint.TRACKING_LOST -> "Rastreamento perdido: aponte para o piso."
