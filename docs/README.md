@@ -1,11 +1,11 @@
-# Documentação
+# Documentation
 
-Documentos de planejamento e referência do RoverQuest.
+Planning and reference documents for RoverQuest.
 
-| Arquivo | Conteúdo |
+| File | Contents |
 | --- | --- |
-| [step-by-step.md](step-by-step.md) | Plano oficial do projeto: decisões técnicas, partes de implementação com checkboxes e status de validação no aparelho, marcos e limitações. Leia antes de implementar. |
-| [tecnologias-e-conceitos.md](tecnologias-e-conceitos.md) | Resumo rápido das tecnologias e dos conceitos principais (âncora, profundidade, grade de ocupação, A*). |
-| [references.md](references.md) | Links da documentação consultada (ARCore, Depth API, SceneView, Jetpack Compose). |
+| [step-by-step.md](step-by-step.md) | Official project plan: technical decisions, implementation stages with checkboxes and device-validation status, milestones, and limitations. Read before implementing. |
+| [tecnologias-e-conceitos.md](tecnologias-e-conceitos.md) | Quick overview of the technologies and key concepts (anchors, depth, occupancy grids, A*). |
+| [references.md](references.md) | Links to documentation consulted (ARCore, Depth API, SceneView, Jetpack Compose). |
 
-Visão geral do jogo no [README principal](../README.md); código, arquitetura e comandos em [game/README.md](../game/README.md).
+See the [main README](../README.md) for an overview of the game, and [game/README.md](../game/README.md) for code, architecture, and commands.
