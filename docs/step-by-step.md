@@ -113,6 +113,8 @@
 - The "Map" icon enables an overlay: green = free, red = observed obstacle,
   orange = rover clearance or virtual obstacle, no color = unobserved.
   Without depth support, only the virtual obstacle blocks the route, with a warning.
+  If depth images stop arriving for more than 1.5 s, the player is warned as well
+  (`core/depth/DepthReport.kt`, `depthNotice`).
 
 **On the test device**
 - ✅ After floor estimation, free floor is green even far from the rover; sofas and chairs appear red.
@@ -138,6 +140,9 @@
 - The "Go" button starts movement; "Stop" interrupts it. The rover travels at
   15 cm/s, rotates in place when it needs to turn more than 20°, and passes
   exactly through the path's corners.
+- Speed can be set to 1x, 1.5x, or 2x from the ⋮ menu (`RoverSpeed`): driving and
+  turning both scale, the route stays the same. The choice is kept across restarts (↻)
+  and resets to 1x when the app is closed.
 - Movement pauses if camera or anchor tracking is lost, or if there is no path
   through observed free floor, and resumes automatically. When the map,
   destination, or obstacle changes, the path is recalculated from the rover's
@@ -163,7 +168,9 @@ Outside the original plan; animations implemented purely in `:core` without affe
 | Greeting: when placed, the rover turns around, approaches the phone, greets the player, and returns | `core/nav/RoverGreeting.kt` | ⏳ Not tested |
 | Victory dance: turns toward the player, sways, spins, and performs two little hops facing the screen | `core/nav/RoverDance.kt` | ⏳ Not tested |
 | Optimized 3D rover and finish-flag models | `app/src/main/assets/models/` | ✅ Appear in game |
-| Confirm play area, flashlight, automatic Destination → Obstacle switch, spinning icon while searching for the floor | `app/.../ui/ar/ArScreen.kt`, `ui/panels/` | ✅ Confirm play area and flashlight; ⏳ Others |
+| Confirm play area, flashlight, automatic Destination → Obstacle switch, spinning icon while searching for the floor | `app/.../ui/ar/`, `ui/panels/` | ✅ Confirm play area and flashlight; ⏳ Others |
+| Rover speed choice (1x, 1.5x, 2x) in the ⋮ menu | `core/nav/RoverMotion.kt` (`RoverSpeed`), `ui/panels/StatusBar.kt` | ⏳ Not tested |
+| ↻ restart keeps the rover and flag models in the scene (they were coming back too small or out of place) | `app/.../ui/ar/ArSceneContent.kt` | ⏳ Not tested |
 
 ### Stage 7 — Gameplay
 
