@@ -1,95 +1,96 @@
-# Tecnologias e conceitos do RoverQuest
+# RoverQuest Technologies and Concepts
 
-O **RoverQuest** é um jogo Android em que um rover virtual é colocado no piso, recebe um destino e precisa encontrar uma rota. A ideia de **realidade misturada** é fazer essa rota considerar também o ambiente físico, como uma caixa real no caminho — não apenas objetos desenhados na tela.
+**RoverQuest** is an Android game where a virtual rover is placed on the floor, given a destination, and tasked with finding a route. The idea behind **mixed reality** is that its path must account for the physical environment, including a real box blocking its way, rather than just virtual objects displayed on the screen.
 
-Para entender o projeto, vale seguir o processo: **localizar o celular, descobrir onde o jogador tocou, fixar o rover no espaço, interpretar obstáculos e calcular a rota**.
+To understand the project, follow the processing pipeline: **track the phone's location, determine where the player tapped, anchor the rover in space, interpret obstacles, and calculate a route**.
 
-## 1. Conceitos fundamentais de realidade misturada
+## 1. Core Mixed Reality Concepts
 
-### Rastreamento espacial (*tracking*) e SLAM
+### Spatial Tracking and SLAM
 
-Para manter um objeto virtual no mesmo lugar enquanto você anda pela sala, o aplicativo precisa estimar **onde o celular está e para onde aponta**. O ARCore combina imagens da câmera e sensores de movimento para atualizar essa estimativa continuamente. Esse tipo de localização e mapeamento do ambiente está relacionado ao **SLAM** (*Simultaneous Localization and Mapping*).
+To keep a virtual object in the same place as you walk around a room, the app must estimate **where the phone is and which direction it is facing**. ARCore combines camera images and motion sensors to update this estimate continuously. This form of localization and environmental mapping is related to **SLAM** (*Simultaneous Localization and Mapping*).
 
-A posição e a orientação de um objeto formam sua **pose**. Em RA, o rastreamento trabalha com seis graus de liberdade (**6DoF**): três para a posição (x, y, z) e três para a orientação. Se o rastreamento for perdido, o posicionamento dos elementos virtuais deixa de ser confiável.
+An object's position and orientation together form its **pose**. AR tracking uses six degrees of freedom (**6DoF**): three positional axes (x, y, z) and three rotational axes. When tracking is lost, virtual object placement becomes unreliable.
 
-### Detecção de planos (*plane detection*)
+### Plane Detection
 
-O ARCore procura regiões que correspondem a superfícies aproximadamente planas, como pisos, mesas e paredes. O RoverQuest utiliza **planos horizontais voltados para cima** para escolher onde colocar o rover.
+ARCore searches for regions corresponding to approximately flat surfaces, such as floors, tables, and walls. RoverQuest uses **upward-facing horizontal planes** to select where the rover can be placed.
 
-Detectar um plano **não é reconhecer semanticamente o chão** nem garantir que sua superfície está livre: uma caixa pode estar apoiada sobre o plano detectado.
+Detecting a plane **does not mean semantically recognizing the floor** or guaranteeing that the surface is clear: a box might be sitting on the detected plane.
 
-### Hit test (*raycast*): como um toque encontra o piso
+### Hit Tests (Raycasting): Turning a Screen Tap into a Floor Position
 
-O toque acontece em uma **coordenada 2D da tela**, mas o rover precisa de uma **posição 3D no ambiente**. O **[hit test](https://developers.google.com/ar/develop/hit-test)** resolve essa diferença: o ARCore projeta um raio a partir da câmera na direção correspondente ao ponto tocado e procura interseções com a geometria que conhece.
+A tap happens at a **2D screen coordinate**, but the rover needs a **3D position in the environment**. A **[hit test](https://developers.google.com/ar/develop/hit-test)** bridges that gap: ARCore casts a ray from the camera in the direction associated with the tapped pixel and looks for intersections with known geometry.
 
-O resultado de uma interseção (*hit result*) inclui a **pose do ponto atingido**. No RoverQuest, interessa o resultado sobre o **plano do piso**. É assim que um toque pode indicar onde colocar o rover ou seu destino, em vez de simplesmente desenhar um objeto na posição da tela.
+An intersection result (*hit result*) includes the **pose of the hit point**. RoverQuest is interested in results on the **floor plane**. This is how a tap specifies where to place the rover or its destination instead of merely drawing an object at a screen coordinate.
 
-O ARCore também pode oferecer resultados em **pontos característicos da imagem** ou em **pontos de profundidade**, quando disponíveis. São formas diferentes de encontrar uma posição espacial; **hit test não é detecção de colisão nem identificação de obstáculos**.
+ARCore can also return results from **feature points** or **depth points**, when available. These are different ways of finding a spatial position; **a hit test is not collision detection or obstacle recognition**.
 
-Um **retículo (*reticle*)** é a marca visual que indica ao jogador o local estimado para posicionamento antes de confirmar a ação.
+A **reticle** is the visual marker showing the estimated placement location before the player confirms an action.
 
-![Diagrama do hit test: toque na tela, raio projetado, plano do piso e criação da âncora.](images/hit-test.svg)
+![Hit-test diagram: screen tap, projected ray, floor plane, and anchor creation.](images/hit-test.svg)
 
-### Âncoras, coordenadas e orientação
+### Anchors, Coordinates, and Orientation
 
-A posição encontrada pelo hit test é expressa no **espaço 3D estimado pelo ARCore** (*world space*). Uma **[âncora (*anchor*)](https://developers.google.com/ar/develop/anchors)** permite manter conteúdo virtual associado a essa referência, mesmo quando o ARCore ajusta sua estimativa do ambiente.
+A hit-test position is expressed in ARCore's estimated **3D world space**. An **[anchor](https://developers.google.com/ar/develop/anchors)** keeps virtual content associated with that spatial reference even when ARCore refines its understanding of the environment.
 
-No jogo, a âncora é criada ao colocar o rover no piso. Destino, rota e obstáculos virtuais usam **coordenadas relativas à mesma âncora**: por exemplo, "50 cm à frente do rover" continua sendo a mesma posição no sistema local, mesmo quando o celular muda de lugar. A âncora reduz deslocamentos aparentes, mas não elimina erros de rastreamento.
+In RoverQuest, an anchor is created when the player places the rover on the floor. The destination, route, and virtual obstacles use **coordinates relative to the same anchor**. For example, "50 cm in front of the rover" remains the same point in the local coordinate system even after the phone moves. Anchors reduce apparent drift but cannot eliminate tracking errors.
 
-**Em sequência:** o ARCore detecta o plano → o retículo indica uma posição possível → o jogador toca → o hit test encontra o ponto 3D → o aplicativo estabelece a âncora → os elementos são desenhados em relação a ela.
+**In sequence:** ARCore detects a plane → the reticle indicates a possible placement point → the player taps → a hit test finds the 3D point → the app creates an anchor → virtual elements are rendered relative to it.
 
-![Diagrama de âncoras e coordenadas locais: o rover e a rota continuam alinhados ao ambiente quando o celular se move.](images/ancora-coordenadas.svg)
+![Anchor and local coordinate diagram: the rover and route remain aligned with the environment as the phone moves.](images/ancora-coordenadas.svg)
 
-## 2. Como um objeto real vira um obstáculo no mapa?
+## 2. How Does a Real Object Become an Obstacle on the Map?
 
-Detectar o piso não basta para reconhecer uma caixa sobre ele. Para isso, o projeto utiliza a **ARCore Depth API**, que estima a distância da câmera até regiões da imagem. O modo **Raw Depth** disponibiliza dados menos processados e um mapa de confiança, útil para avaliar a qualidade das medições.
+Detecting the floor is not enough to identify a box sitting on it. RoverQuest therefore uses the **ARCore Depth API**, which estimates camera-to-scene distances across an image. **Raw Depth** provides less-processed measurements and a confidence map that helps assess measurement quality.
 
-Cada pixel com profundidade válida pode ser convertido em um **ponto 3D** usando os parâmetros internos da câmera (modelo *pinhole*). Depois, o ponto é transformado para as coordenadas da âncora do piso. Assim, é possível estimar **a altura do ponto em relação ao chão**, em vez de considerar somente sua distância até o celular.
+Each pixel with valid depth can be converted to a **3D point** using the camera's intrinsic parameters (the *pinhole* model). That point is then transformed into the floor anchor's coordinate system, allowing the app to estimate **height relative to the floor** rather than just distance from the phone.
 
-Na lógica implementada, pontos próximos ao nível do piso (±3 cm) indicam espaço livre; pontos entre **5 e 40 cm acima dele** podem indicar obstáculos. O ambiente é representado por uma **grade de ocupação** de 5 × 5 metros, dividida em células de 5 cm. Cada célula pode estar **livre, ocupada ou desconhecida**.
+In the implemented logic, points close to floor level (±3 cm) indicate free space, while points **5–40 cm above the floor** can indicate obstacles. The environment is represented by a **5 × 5 m occupancy grid** divided into 5 cm cells. Each cell can be **free, occupied, or unknown**.
 
-![Diagrama do fluxo da câmera para o mapa de profundidade e a grade de ocupação.](images/profundidade-mapa.svg)
+![Diagram of the pipeline from camera image to depth map and occupancy grid.](images/profundidade-mapa.svg)
 
-Uma única leitura pode estar errada. Por isso, o mapa reúne evidências e exige **três votos líquidos** antes de mudar o estado de uma célula. Essa estabilidade, chamada de **histerese**, evita que obstáculos apareçam e desapareçam a cada quadro. Áreas que a câmera ainda não observou continuam desconhecidas; não são automaticamente consideradas seguras.
+A single depth reading can be inaccurate. The map therefore accumulates evidence and requires **three net votes** before changing a cell's state. This stability mechanism, known as **hysteresis**, prevents obstacles from appearing and disappearing from one frame to the next. Areas the camera has not yet observed remain unknown; they are not automatically considered safe.
 
-**Limitação:** vidro, reflexos, pouca textura e iluminação inadequada podem distorcer a profundidade. O aplicativo não identifica semanticamente uma “cadeira” ou uma “caixa”: ele estima quais regiões do espaço estão ocupadas.
+**Limitation:** glass, reflections, low-texture surfaces, and poor lighting can distort depth estimates. The app does not semantically identify a "chair" or a "box"; it estimates which regions of space are occupied.
 
-## 3. Como o rover encontra uma rota?
+## 3. How Does the Rover Find a Route?
 
-Depois de construir a grade, o aplicativo precisa decidir por quais células o rover pode passar. Primeiro, aplica a **inflação de obstáculos**: amplia as áreas bloqueadas conforme o raio do rover. Isso é necessário porque uma rota segura para um ponto não seria necessariamente segura para um robô com largura.
+After constructing the grid, the app decides which cells the rover can traverse. First, it applies **obstacle inflation**: blocked regions are expanded according to the rover's radius. This is necessary because a path safe for a mathematical point is not necessarily safe for a robot with physical width.
 
-Em seguida, o algoritmo **A\* (*A-star*)** procura uma rota de menor custo entre o início e o destino. Ele considera movimentos em oito direções, mas impede diagonais que atravessariam quinas de obstáculos. O resultado é uma sequência de posições, posteriormente desenhada sobre o piso.
+Next, the **A\* (*A-star*) algorithm** searches for a low-cost path from the starting point to the destination. It allows movement in eight directions but forbids diagonal moves that would cut through obstacle corners. The result is a sequence of positions subsequently drawn over the floor.
 
-![Diagrama do planejamento A*: caminho do rover contornando uma área ocupada.](images/rota-obstaculo.svg)
+![A* path-planning diagram: the rover's route around an occupied region.](images/rota-obstaculo.svg)
 
-Com o mapa de profundidade ativo, a navegação considera apenas células observadas como livres e pode pedir que o jogador aponte a câmera para uma região ainda desconhecida. Também existe um **obstáculo manual**, inserido pelo jogador, para testar desvios mesmo sem profundidade. Nesse modo de teste, o caminho pode atravessar células ainda desconhecidas; isso **não equivale a confirmar que o chão real está desobstruído**.
+With the depth map enabled, navigation uses only cells observed as free and may prompt the player to point the camera toward unknown areas. The player can also place a **manual obstacle** to test pathfinding without depth. In this test mode, the route may pass through unknown cells; this **does not confirm that the real floor is unobstructed**.
 
-## 4. Quando isso se torna realidade misturada?
+## 4. When Does This Become Mixed Reality?
 
-**Realidade aumentada (RA)** é a sobreposição de conteúdo virtual à visão do mundo físico. **Realidade misturada (MR)** destaca a integração espacial e a interação entre esses dois mundos. Os termos podem se sobrepor; não são tecnologias completamente separadas.
+**Augmented reality (AR)** overlays virtual content onto a view of the physical world. **Mixed reality (MR)** emphasizes spatial integration and interaction between the physical and virtual worlds. These terms can overlap; they are not entirely separate technologies.
 
-No RoverQuest, o **hit test** permite que uma ação na tela tenha significado no espaço real, e a **âncora** mantém o rover no lugar escolhido. Já a **profundidade** permite estimar se há um objeto real ocupando parte do caminho. O objetivo é que essa informação altere a rota calculada pelo **A\***. É essa resposta do elemento virtual ao ambiente físico que caracteriza a proposta de MR do jogo.
+In RoverQuest, **hit tests** give screen interactions real-world spatial meaning, and **anchors** keep the rover at its chosen location. **Depth** makes it possible to estimate whether a real object occupies part of the route. The goal is for that information to change the path calculated by **A\***. This responsiveness of virtual content to the physical environment is what makes RoverQuest a mixed reality concept.
 
-Dois conceitos relacionados ajudam a não confundir as funções:
-- **Oclusão:** um objeto físico aparece à frente de um objeto virtual, escondendo a parte que estaria atrás dele. Exige informações de profundidade e tratamento visual; **não é a mesma coisa que evitar obstáculos**.
-- **Colisão ou interação física:** um elemento virtual reage à presença de uma superfície ou obstáculo real. No RoverQuest, a interação pretendida é o **desvio por planejamento de rota**, não uma simulação completa de física.
+Two related concepts help distinguish the different functions:
 
-O rover não é um robô físico. A **detecção de obstáculos reais** já possui código implementado, mas ainda depende de validação no aparelho; seu **movimento automático** ao longo da rota é uma etapa futura.
+- **Occlusion:** a physical object appears in front of a virtual one, hiding the part behind it. This requires depth data and visual handling; **it is not the same as obstacle avoidance**.
+- **Collision or physical interaction:** a virtual element responds to the presence of a physical surface or obstacle. In RoverQuest, the intended interaction is **path-planning-based avoidance**, not a full physics simulation.
 
-## 5. O papel de cada tecnologia
+The rover is not a physical robot. **Real-world obstacle detection** already has an implementation, but still requires on-device validation; **automatic movement** along the route is described here as a future step.
 
-| Tecnologia | Como participa do funcionamento |
+## 5. The Role of Each Technology
+
+| Technology | Role in the project |
 | --- | --- |
-| **Kotlin** | Implementa o aplicativo Android e os algoritmos de posicionamento, mapeamento e navegação. |
-| **Gradle** | Compila o projeto e separa o aplicativo (`:app`) da lógica independente de Android (`:core`). |
-| **Jetpack Compose** | Exibe controles, instruções e informações da sessão sobre a câmera. |
-| **ARCore + Depth API** | Fornecem rastreamento, planos, âncoras e estimativas de profundidade. |
-| **SceneView + Filament** | Integram a sessão de RA à renderização dos objetos e trajetos 3D. |
-| **JUnit** | Verifica os algoritmos do módulo `:core` sem precisar da câmera. |
-| **GitHub Actions** | Automatiza testes, compilação e distribuição de APKs. |
+| **Kotlin** | Implements the Android app and positioning, mapping, and navigation algorithms. |
+| **Gradle** | Builds the project and separates the Android app (`:app`) from Android-independent logic (`:core`). |
+| **Jetpack Compose** | Displays controls, instructions, and session information over the camera feed. |
+| **ARCore + Depth API** | Provide tracking, plane detection, anchors, and depth estimates. |
+| **SceneView + Filament** | Integrate the AR session with rendering of 3D objects and paths. |
+| **JUnit** | Tests algorithms in `:core` without needing a camera. |
+| **GitHub Actions** | Automates tests, builds, and APK distribution. |
 
-A separação entre módulos é intencional: **`:app` recebe dados do ARCore e apresenta a cena; `:core` transforma coordenadas em decisões**, como classificar células ou calcular uma rota. Assim, os algoritmos podem ser testados isoladamente.
+The module boundary is intentional: **`:app` receives ARCore data and renders the scene; `:core` turns coordinates into decisions**, such as classifying cells or calculating a route. This makes it possible to test algorithms independently.
 
-**Estado do projeto:** o posicionamento no piso, a rota com obstáculo virtual e a leitura de profundidade já foram validados no celular. O mapa de obstáculos reais foi implementado, mas **ainda precisa ser validado no aparelho**. O movimento automático do rover pela rota é uma etapa futura. A gravação/repetição de sessões também ainda não foi validada em dispositivo.
+**Project status (as recorded in this document):** floor placement, pathfinding around a virtual obstacle, and depth measurements have been validated on a phone. The real-obstacle map has been implemented but **still needs on-device validation**. Automatic rover movement along the path is described as a future step. Session recording and playback have not yet been validated on a device.
 
-Para acompanhar as etapas e os detalhes de implementação, consulte o [guia passo a passo](step-by-step.md) e o [README do código](../game/README.md). As versões das bibliotecas estão em [`game/gradle/libs.versions.toml`](../game/gradle/libs.versions.toml).
+For implementation stages and technical details, see the [step-by-step guide](step-by-step.md) and [code README](../game/README.md). Library versions are listed in [`game/gradle/libs.versions.toml`](../game/gradle/libs.versions.toml).
