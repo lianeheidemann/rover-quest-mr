@@ -75,7 +75,7 @@ Two related concepts help distinguish the different functions:
 - **Occlusion:** a physical object appears in front of a virtual one, hiding the part behind it. This requires depth data and visual handling; **it is not the same as obstacle avoidance**.
 - **Collision or physical interaction:** a virtual element responds to the presence of a physical surface or obstacle. In RoverQuest, the intended interaction is **path-planning-based avoidance**, not a full physics simulation.
 
-The rover is not a physical robot. **Real-world obstacle detection** already has an implementation, but still requires on-device validation; **automatic movement** along the route is described here as a future step.
+The rover is not a physical robot. **Real-world obstacle detection** and **automatic movement** along the route are implemented and were validated on a phone: the rover drove around a real box to its destination.
 
 ## 5. The Role of Each Technology
 
@@ -91,6 +91,6 @@ The rover is not a physical robot. **Real-world obstacle detection** already has
 
 The module boundary is intentional: **`:app` receives ARCore data and renders the scene; `:core` turns coordinates into decisions**, such as classifying cells or calculating a route. This makes it possible to test algorithms independently.
 
-**Project status (as recorded in this document):** floor placement, pathfinding around a virtual obstacle, and depth measurements have been validated on a phone. The real-obstacle map has been implemented but **still needs on-device validation**. Automatic rover movement along the path is described as a future step. Session recording and playback have not yet been validated on a device.
+**Project status (as recorded in this document):** floor placement, pathfinding around a virtual obstacle, depth measurements, the real-obstacle map, and automatic rover movement around a real box (the MVP) have been validated on a phone. Still pending on a device: the pause when tracking is lost, and session recording and playback. Gameplay modes are the next step.
 
 For implementation stages and technical details, see the [step-by-step guide](step-by-step.md) and [code README](../game/README.md). Library versions are listed in [`game/gradle/libs.versions.toml`](../game/gradle/libs.versions.toml).

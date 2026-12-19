@@ -50,8 +50,8 @@ Your home becomes the game level. Real boxes, books, and cushions turn into obst
   <img width="30%" src="https://github.com/lianeheidemann/readme-components/blob/develop/material/my-creations/image/cute-bunny-v1.png" ><img src="assets/interface/interface-v2.webp" alt="RoverQuest beta: detected floor, placed rover and destination, and a route around a virtual obstacle" width="40%">
 </p>
 
-> **Already working:** floor detection, tap-to-place rover and destination, A* pathfinding, and avoidance of a virtual obstacle.  
-> **In development:** real-world obstacles through the camera, rover movement, and gameplay modes.
+> **Already working:** floor detection, tap-to-place rover and destination, A* pathfinding, real-world obstacles detected through the camera (depth), and the rover driving around them to the flag, with a choice of speed (1x, 1.5x, 2x).  
+> **In development:** gameplay modes.
 
 ## Requirements
 

@@ -64,13 +64,13 @@ flowchart LR
 | --- | --- |
 | `RoverQuestApp.kt` | Camera permission, ARCore availability check, and screen selection |
 | `ar/ArScreen.kt` | Game screen: connects the AR session, state, scene, and panels |
-| `ar/ArSessionView.kt` | ARCore session setup and what it reports (tracking, floor, reticle) |
+| `ar/ArSessionView.kt` | ARCore session setup and what it reports (tracking, floor, reticle, floor anchor pose) |
 | `ar/RouteState.kt` | Route, debug map overlay, and route dots planned with `:core`; replanning while driving |
-| `ar/GameState.kt` | Game state and player actions forwarded to `:core` |
+| `ar/GameState.kt` | Game state (including the chosen rover speed) and player actions forwarded to `:core` |
 | `ar/DepthMapper.kt` | ARCore depth data at 10 Hz → obstacle map and diagnostics |
 | `ar/SessionRecordings.kt` | Records and replays ARCore sessions |
 | `ar/FrameLoop.kt` | Per-frame update loop for the rover, greeting, and dance |
-| `ar/ArSceneContent.kt`, `ar/MapOverlay.kt` | 3D nodes (rover, flag, obstacle, path, reticle) and map grid |
+| `ar/ArSceneContent.kt`, `ar/MapOverlay.kt` | 3D nodes (rover, flag, obstacle, path, reticle) and map grid; a node that follows the floor anchor keeps the rover and flag models in the scene across restarts |
 | `panels/` | Status bar, instructions panel, and depth diagnostics |
 | `components/`, `Labels.kt` | Reusable buttons and UI strings |
 
@@ -81,7 +81,7 @@ flowchart LR
 | `startup` | Content shown before AR starts and depth support levels |
 | `floor` | Rover, destination, and obstacle placement on the floor; validation and hints (`FloorSetup`, `setupHint`) |
 | `depth` | Depth input, projection onto the floor, and floor-level estimation (`FloorLevel`) |
-| `nav` | 5 cm grid, obstacle map with hysteresis, A*, path planning, movement, and rover animations |
+| `nav` | 5 cm grid, obstacle map with hysteresis, A*, path planning, movement and speed, and rover animations |
 
 ### Principles
 
