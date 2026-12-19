@@ -87,11 +87,11 @@ flowchart LR
 
 ## 3D Models
 
-Located in `app/src/main/assets/models/`. The game uses optimized versions of the original AI-generated models (`rover-mini.glb`, `destination-flag.glb`), prepared outside the build:
+The game loads the optimized models in `app/src/main/assets/models/` (`rover-mini-lite.glb`, `destination-flag-lite.glb`). The original AI-generated models (`rover.glb`, `rover-mini.glb`, `destination-flag.glb`) are kept in `models-src/`, outside the APK, and the optimized ones are prepared from them outside the build. From `game/`:
 
 ```bash
-npx gltfpack@1.3.0 -i rover-mini.glb -o rover-mini-lite.glb -si 0.05 -cc -noq
-npx gltfpack@1.3.0 -i destination-flag.glb -o destination-flag-lite.glb -si 0.06 -cc -noq
+npx gltfpack@1.3.0 -i models-src/rover-mini.glb -o app/src/main/assets/models/rover-mini-lite.glb -si 0.05 -cc -noq
+npx gltfpack@1.3.0 -i models-src/destination-flag.glb -o app/src/main/assets/models/destination-flag-lite.glb -si 0.06 -cc -noq
 ```
 
 The textures were then reduced from 4096 to 1024 px. The `-noq` option preserves floating-point positions, which SceneView needs to calculate model scaling.
